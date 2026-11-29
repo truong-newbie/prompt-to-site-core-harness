@@ -60,6 +60,12 @@ func TestRenderer_XSSAndCSSInjectionAndSafeURL(t *testing.T) {
 		CanonicalURL: "https://filebridge.click",
 	})
 
+	if strings.Contains(html, "{&lt;") || strings.Contains(html, "{https://") {
+		t.Fatal("triple-brace {{{...}}} token was corrupted into escaped braces")
+	}
+	if !strings.Contains(html, "{{meta.title}}") {
+		t.Fatal("expected literal {{meta.title}} in user content to stay un-evaluated")
+	}
 	if strings.Contains(html, "<script>alert(1)</script>") || strings.Contains(html, "<script>evil()</script>") {
 		t.Fatal("XSS script tag was not escaped")
 	}

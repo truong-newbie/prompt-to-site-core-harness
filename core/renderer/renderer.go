@@ -48,8 +48,7 @@ var (
 
 	eachRe        = regexp.MustCompile(`\{\{#each\s+([\w.]+)\}\}([\s\S]*?)\{\{\/each\}\}`)
 	ifOpenRe      = regexp.MustCompile(`\{\{#if\s+([\w.]+)\}\}`)
-	rawRe         = regexp.MustCompile(`\{\{\{([\w.]+)\}\}\}`)
-	varRe         = regexp.MustCompile(`\{\{((?:tel|url|stars|initial):)?([\w.@]+)\}\}`)
+	tokenRe       = regexp.MustCompile(`\{\{\{([\w.]+)\}\}\}|\{\{((?:tel|url|stars|initial):)?([\w.@]+)\}\}`)
 	safeAnchorRe  = regexp.MustCompile(`^#[a-zA-Z0-9_-]*$`)
 	safeDataImgRe = regexp.MustCompile(`(?i)^data:image\/(jpeg|png|webp);base64,`)
 	safeHexRe     = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
@@ -281,13 +280,17 @@ func RenderTemplateString(tpl string, ctx map[string]any) string {
 	// 2. {{#if path}}...{{else}}...{{/if}}
 	out = renderIfBlocks(out, ctx)
 
-	// 3. {{helper:path}} & {{path}} (chạy TRƯỚC {{{raw}}} để ngăn tái thực thi {{...}} từ user props trong blocksHtml)
-	out = varRe.ReplaceAllStringFunc(out, func(m string) string {
-		sub := varRe.FindStringSubmatch(m)
-		if len(sub) < 3 {
+	// 3. Thay thế {{{raw}}} và {{helper:path}} / {{path}} trong CÙNG 1 lượt
+	// (tránh varRe khớp nhầm bên trong {{{...}}} và ngăn tái thực thi {{...}} từ user props trong blocksHtml)
+	out = tokenRe.ReplaceAllStringFunc(out, func(m string) string {
+		sub := tokenRe.FindStringSubmatch(m)
+		if len(sub) < 4 {
 			return ""
 		}
-		prefix, pathStr := sub[1], sub[2]
+		if sub[1] != "" {
+			return toString(resolvePath(ctx, sub[1]))
+		}
+		prefix, pathStr := sub[2], sub[3]
 		val := resolvePath(ctx, pathStr)
 		switch prefix {
 		case "tel:":
@@ -301,15 +304,6 @@ func RenderTemplateString(tpl string, ctx map[string]any) string {
 		default:
 			return EscapeHTML(val)
 		}
-	})
-
-	// 4. {{{raw}}}
-	out = rawRe.ReplaceAllStringFunc(out, func(m string) string {
-		sub := rawRe.FindStringSubmatch(m)
-		if len(sub) < 2 {
-			return ""
-		}
-		return toString(resolvePath(ctx, sub[1]))
 	})
 
 	return out
