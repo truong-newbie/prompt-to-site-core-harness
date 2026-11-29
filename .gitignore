@@ -1,24 +1,5 @@
-﻿# prompt-to-site-core-harness
-
-Private Go Core Engine cho PromptToSite (chứa System Prompts, Fixed Skills, LLM Orchestrator, Guardrails, HTML Renderer + Sanitizer).
-
-## Chạy kiểm thử
-\\\ash
-go test -v ./...
-\\\
-
-## Triển khai Google Cloud Run (Stateless, Distroless Non-Root)
-\\\ash
-gcloud run deploy prompttosite-core-harness \
-  --source . \
-  --region asia-southeast1 \
-  --allow-unauthenticated \
-  --set-env-vars ENV=production,STATELESS_MODE=true \
-  --set-secrets HARNESS_HMAC_SECRET=HARNESS_HMAC_SECRET:latest,GEMINI_API_KEY=GEMINI_API_KEY:latest
-\\\
-"@ | Set-Content -Path (Join-Path C:\Users\HP\.gemini\antigravity\brain\fa4a5eb6-b8c2-47b6-b9a6-67cd53415970\scratch\prompt-to-site-core-harness "README.md") -Encoding utf8
-@"
-harness_data/
+﻿harness_data/
 *.exe
 .env
 .env.*
+!.env.example
