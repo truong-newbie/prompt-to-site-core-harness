@@ -69,7 +69,7 @@ func GenerateJSON(ctx context.Context, req Request) (Result, error) {
 			return Result{}, err
 		}
 		return Result{RawJSON: raw, ProviderUsed: "openai"}, nil
-	default: // "auto"
+	case "auto":
 		if gKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")); gKey != "" {
 			if raw, err := (&GeminiProvider{}).GenerateJSON(callCtx, gKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
 				return Result{RawJSON: raw, ProviderUsed: "gemini"}, nil
@@ -80,6 +80,8 @@ func GenerateJSON(ctx context.Context, req Request) (Result, error) {
 				return Result{RawJSON: raw, ProviderUsed: "openai"}, nil
 			}
 		}
+		return Result{}, ErrNoCredentials
+	default:
 		return Result{}, ErrNoCredentials
 	}
 }
