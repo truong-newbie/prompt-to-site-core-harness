@@ -1,0 +1,13 @@
+<section data-p2s-block="{{block.id}}" class="py-8 bg-white border-y border-slate-100">
+  <div class="max-w-6xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <p class="text-xs font-bold uppercase tracking-wider text-slate-400 editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      {{#each props.items}}
+      <div class="px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-2">
+        <span class="text-brand editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.value" contenteditable="{{runtime.ce}}">{{item.value}}</span>
+        <span class="text-slate-400 font-medium editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.label" contenteditable="{{runtime.ce}}">{{item.label}}</span>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</section>

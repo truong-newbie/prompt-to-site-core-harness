@@ -1,0 +1,10 @@
+<footer data-p2s-block="{{block.id}}" class="bg-slate-900 text-slate-400 py-10 text-sm">
+  <div class="max-w-6xl mx-auto px-4 text-center space-y-2">
+    <p class="font-bold text-white text-base editable-text" data-block-id="{{block.id}}" data-field="brandName" data-key="brandNameFooter" contenteditable="{{runtime.ce}}">{{props.brandName}}</p>
+    <p>Hotline: <a href="tel:{{tel:props.hotline}}" class="text-white font-semibold editable-text" data-block-id="{{block.id}}" data-field="hotline" data-key="hotlineFooter" contenteditable="{{runtime.ce}}">{{props.hotline}}</a></p>
+    <p class="text-xs text-slate-400 editable-text" data-block-id="{{block.id}}" data-field="address" contenteditable="{{runtime.ce}}">{{props.address}}</p>
+    {{#if theme.showPlatformBadge}}
+    <p class="text-xs text-slate-500 pt-2">Trang web được tạo bằng PromptToSite.</p>
+    {{/if}}
+  </div>
+</footer>

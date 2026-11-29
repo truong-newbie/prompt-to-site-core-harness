@@ -1,0 +1,22 @@
+<footer data-p2s-block="{{block.id}}" class="bg-slate-950 text-slate-400 py-12 text-sm border-t border-slate-800">
+  <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div class="space-y-2">
+      <p class="font-bold text-white text-base editable-text" data-block-id="{{block.id}}" data-field="brandName" data-key="brandNameFooter" contenteditable="{{runtime.ce}}">{{props.brandName}}</p>
+      <p class="text-xs text-slate-400 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="businessInfo" contenteditable="{{runtime.ce}}">{{props.businessInfo}}</p>
+    </div>
+    <div class="space-y-2">
+      <p class="font-bold text-white text-xs uppercase tracking-wider">Liên hệ</p>
+      <p class="text-xs">Hotline: <a href="tel:{{tel:props.hotline}}" class="text-white font-semibold editable-text" data-block-id="{{block.id}}" data-field="hotline" data-key="hotlineFooter" contenteditable="{{runtime.ce}}">{{props.hotline}}</a></p>
+      <p class="text-xs">Email: <span class="text-slate-300 editable-text" data-block-id="{{block.id}}" data-field="email" contenteditable="{{runtime.ce}}">{{props.email}}</span></p>
+      <p class="text-xs editable-text" data-block-id="{{block.id}}" data-field="address" contenteditable="{{runtime.ce}}">{{props.address}}</p>
+    </div>
+    <div class="space-y-2">
+      <p class="font-bold text-white text-xs uppercase tracking-wider">Pháp lý &amp; Chính sách</p>
+      <p class="text-xs"><a href="{{url:runtime.privacyUrl}}" class="text-cyan-400 hover:underline">Chính sách bảo mật dữ liệu cá nhân</a></p>
+      <p class="text-xs text-slate-500 editable-text" data-block-id="{{block.id}}" data-field="copyright" contenteditable="{{runtime.ce}}">{{props.copyright}}</p>
+      {{#if theme.showPlatformBadge}}
+      <p class="text-[11px] text-slate-500 pt-1">Vận hành trên nền tảng PromptToSite.</p>
+      {{/if}}
+    </div>
+  </div>
+</footer>

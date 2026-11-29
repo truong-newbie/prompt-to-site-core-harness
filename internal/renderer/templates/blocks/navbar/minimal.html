@@ -1,0 +1,14 @@
+<header data-p2s-block="{{block.id}}" class="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-slate-200/70">
+  <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <div class="w-8 h-8 rounded-lg btn-brand flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">{{theme.brandInitial}}</div>
+      <span class="font-extrabold text-slate-900 text-base tracking-tight truncate editable-text" data-block-id="{{block.id}}" data-field="brandName" data-key="brandName" contenteditable="{{runtime.ce}}">{{props.brandName}}</span>
+    </div>
+    <div class="flex items-center gap-3 flex-shrink-0">
+      <a href="tel:{{tel:props.hotline}}" class="text-xs font-semibold text-slate-600 hover:text-brand transition hidden sm:inline">
+        📞 <span class="editable-text" data-block-id="{{block.id}}" data-field="hotline" data-key="hotline" contenteditable="{{runtime.ce}}">{{props.hotline}}</span>
+      </a>
+      <a href="#orderSection" class="px-4 py-2 rounded-xl btn-brand text-xs font-bold shadow-sm hover:brightness-110 transition editable-text" data-block-id="{{block.id}}" data-field="ctaText" contenteditable="{{runtime.ce}}">{{props.ctaText}}</a>
+    </div>
+  </div>
+</header>

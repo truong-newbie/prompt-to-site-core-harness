@@ -1,0 +1,19 @@
+<section id="faqSection" data-p2s-block="{{block.id}}" class="py-16 sm:py-20 bg-slate-50">
+  <div class="max-w-3xl mx-auto px-4">
+    <div class="text-center mb-10 space-y-2">
+      <h2 class="text-xs uppercase tracking-[0.2em] font-bold text-brand editable-text" data-block-id="{{block.id}}" data-field="eyebrow" contenteditable="{{runtime.ce}}">{{props.eyebrow}}</h2>
+      <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+    </div>
+    <div class="space-y-3">
+      {{#each props.items}}
+      <details class="group rounded-2xl bg-white border border-slate-200 p-5 shadow-sm">
+        <summary class="font-bold text-sm text-slate-900 cursor-pointer flex items-center justify-between gap-4 list-none">
+          <span class="editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.question" contenteditable="{{runtime.ce}}">{{item.question}}</span>
+          <span class="text-brand text-lg font-bold group-open:rotate-45 transition-transform">+</span>
+        </summary>
+        <p class="text-sm text-slate-600 mt-3 pt-3 border-t border-slate-100 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.answer" contenteditable="{{runtime.ce}}">{{item.answer}}</p>
+      </details>
+      {{/each}}
+    </div>
+  </div>
+</section>

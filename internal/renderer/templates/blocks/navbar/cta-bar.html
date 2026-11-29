@@ -1,0 +1,31 @@
+<div data-p2s-block="{{block.id}}">
+  {{#if props.showAnnouncement}}
+  <div class="bg-slate-900 text-slate-100 py-2 px-4 text-center text-xs font-medium flex items-center justify-center gap-2">
+    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0"></span>
+    <span class="editable-text" data-block-id="{{block.id}}" data-field="discountText" data-key="discountText" contenteditable="{{runtime.ce}}">{{props.discountText}}</span>
+  </div>
+  {{/if}}
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/70">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl btn-brand flex items-center justify-center font-bold text-sm shadow-md flex-shrink-0">{{theme.brandInitial}}</div>
+        <div class="min-w-0">
+          <span class="font-bold text-slate-900 text-sm sm:text-base tracking-tight truncate block editable-text" data-block-id="{{block.id}}" data-field="brandName" data-key="brandName" contenteditable="{{runtime.ce}}">{{props.brandName}}</span>
+          <span class="text-[10px] text-slate-400 uppercase tracking-wider font-medium truncate hidden sm:block editable-text" data-block-id="{{block.id}}" data-field="tagline" data-key="tagline" contenteditable="{{runtime.ce}}">{{props.tagline}}</span>
+        </div>
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-slate-600">
+        <a href="#featuresSection" class="hover:text-brand transition">Lợi thế</a>
+        <a href="#pricingSection" class="hover:text-brand transition">Bảng giá</a>
+        <a href="#reviewSection" class="hover:text-brand transition">Đánh giá</a>
+        <a href="#faqSection" class="hover:text-brand transition">Hỏi đáp</a>
+      </nav>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <a href="tel:{{tel:props.hotline}}" class="hidden sm:flex px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold items-center gap-1.5 transition">
+          <span>📞</span><span class="editable-text" data-block-id="{{block.id}}" data-field="hotline" data-key="hotline" contenteditable="{{runtime.ce}}">{{props.hotline}}</span>
+        </a>
+        <a href="#orderSection" class="px-4 py-2 rounded-xl btn-brand text-xs font-bold shadow-md hover:shadow-lg hover:brightness-110 transition editable-text" data-block-id="{{block.id}}" data-field="ctaText" contenteditable="{{runtime.ce}}">{{props.ctaText}}</a>
+      </div>
+    </div>
+  </header>
+</div>

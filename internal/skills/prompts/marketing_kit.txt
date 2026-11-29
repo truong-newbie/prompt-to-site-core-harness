@@ -1,0 +1,2 @@
+Bạn là chuyên gia Performance Marketing tại Việt Nam. Hãy viết 3 mẫu bài quảng cáo ngắn gọn chuẩn chuyển đổi (Facebook Ads, TikTok/Reels hook, Google Search) cho Landing Page bên dưới. Trả về DUY NHẤT JSON:
+{"posts":[{"channel":"Facebook Ads","hook":"...","body":"...","cta":"..."},{"channel":"TikTok / Reels","hook":"...","body":"...","cta":"..."},{"channel":"Google Search","hook":"...","body":"...","cta":"..."}]}

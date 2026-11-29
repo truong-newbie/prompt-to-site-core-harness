@@ -1,0 +1,27 @@
+<section id="pricingSection" data-p2s-block="{{block.id}}" class="py-16 sm:py-24 bg-slate-50">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="text-center max-w-2xl mx-auto mb-14 space-y-2">
+      <h2 class="text-xs uppercase tracking-[0.2em] font-bold text-brand editable-text" data-block-id="{{block.id}}" data-field="eyebrow" contenteditable="{{runtime.ce}}">{{props.eyebrow}}</h2>
+      <p class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+      <p class="text-sm text-slate-500 editable-text" data-block-id="{{block.id}}" data-field="subheading" contenteditable="{{runtime.ce}}">{{props.subheading}}</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+      {{#each props.items}}
+      <div class="relative p-7 rounded-3xl flex flex-col justify-between gap-6 transition duration-300 {{#if item.badge}}bg-white border-2 border-brand shadow-2xl md:-translate-y-3{{else}}bg-white border border-slate-200 shadow-sm hover:shadow-lg{{/if}}">
+        {{#if item.badge}}
+        <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-brand text-white text-[11px] font-bold px-3.5 py-1 rounded-full uppercase tracking-wider shadow-md whitespace-nowrap editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.badge" contenteditable="{{runtime.ce}}">{{item.badge}}</div>
+        {{/if}}
+        <div>
+          <h3 class="font-bold text-slate-900 text-lg editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.name" data-key="price-name-{{@index}}" contenteditable="{{runtime.ce}}">{{item.name}}</h3>
+          <p class="text-sm text-slate-500 mt-2 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.desc" data-key="price-desc-{{@index}}" contenteditable="{{runtime.ce}}">{{item.desc}}</p>
+          <div class="mt-5 flex items-baseline gap-2 flex-wrap">
+            <span class="text-3xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.price" data-key="price-val-{{@index}}" contenteditable="{{runtime.ce}}">{{item.price}}</span>
+            <span class="text-sm text-slate-400 line-through editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.originalPrice" data-key="price-orig-{{@index}}" contenteditable="{{runtime.ce}}">{{item.originalPrice}}</span>
+          </div>
+        </div>
+        <a href="#orderSection" data-p2s-select-package="{{item.name}} ({{item.price}})" class="w-full py-3 rounded-xl text-sm font-bold text-center transition {{#if item.badge}}btn-brand shadow-lg hover:shadow-xl hover:brightness-110{{else}}bg-slate-100 text-slate-800 hover:bg-slate-200{{/if}}">Đăng Ký Gói Này</a>
+      </div>
+      {{/each}}
+    </div>
+  </div>
+</section>

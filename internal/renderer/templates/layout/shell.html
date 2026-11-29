@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{meta.title}}</title>
+  <meta name="description" content="{{meta.description}}">
+  {{#if meta.ogUrl}}<link rel="canonical" href="{{url:meta.ogUrl}}">{{/if}}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{meta.ogTitle}}">
+  <meta property="og:description" content="{{meta.ogDescription}}">
+  {{#if meta.ogImage}}<meta property="og:image" content="{{url:meta.ogImage}}">{{/if}}
+  {{#if meta.ogUrl}}<meta property="og:url" content="{{url:meta.ogUrl}}">{{/if}}
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{meta.ogTitle}}">
+  <meta name="twitter:description" content="{{meta.ogDescription}}">
+  {{#if meta.ogImage}}<meta name="twitter:image" content="{{url:meta.ogImage}}">{{/if}}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link id="p2sGoogleFontLink" href="{{{meta.googleFontHref}}}" rel="stylesheet">
+  <style>
+    :root { --primary-color: {{theme.primaryColorHex}}; --accent-color: {{theme.accentColorHex}}; --font-body: {{{meta.fontCss}}}; }
+    body { font-family: var(--font-body); color: #1e293b; background: #fff; -webkit-font-smoothing: antialiased; }
+    .bg-brand { background: var(--primary-color); }
+    .text-brand { color: var(--primary-color); }
+    .border-brand { border-color: var(--primary-color); }
+    .bg-brand-soft { background: color-mix(in srgb, var(--primary-color) 9%, white); }
+    .border-brand-soft { border-color: color-mix(in srgb, var(--primary-color) 22%, white); }
+    .btn-brand { background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); color: #fff; }
+    .hero-glow {
+      background:
+        radial-gradient(55% 60% at 88% 0%, color-mix(in srgb, var(--accent-color) 20%, transparent), transparent 70%),
+        radial-gradient(45% 55% at 0% 10%, color-mix(in srgb, var(--primary-color) 14%, transparent), transparent 70%),
+        #fff;
+    }
+    .focus-brand:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary-color) 18%, white); }
+    ::selection { background: color-mix(in srgb, var(--primary-color) 25%, white); }
+
+    .editable-text { transition: background .15s ease, outline-color .15s ease; }
+    body.edit-mode-active .editable-text { outline: 2px dashed #3b82f6; outline-offset: 3px; cursor: text; border-radius: 4px; background: rgba(59,130,246,.06); }
+    body.edit-mode-active .editable-text:hover { outline-style: solid; background: rgba(59,130,246,.12); }
+    body.edit-mode-active .editable-text:focus { outline: 2px solid #1d4ed8; background: rgba(59,130,246,.16); }
+    .edit-mode-badge { display: none; }
+    body.edit-mode-active .edit-mode-badge { display: flex; }
+    .edit-image-btn { display: none; }
+    body.edit-mode-active .edit-image-btn { display: inline-flex; }
+    body.p2s-in-studio [data-p2s-block] { position: relative; }
+    body.p2s-in-studio [data-p2s-block]:hover { outline: 2px dashed rgba(37,99,235,.45); outline-offset: -2px; }
+    .p2s-block-ai-btn {
+      display: none; position: absolute; top: 10px; right: 12px; z-index: 35;
+      align-items: center; gap: 5px; padding: 6px 11px; border-radius: 9999px;
+      background: #0f172a; color: #fff; font-size: 11px; font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15,23,42,.22); border: 1px solid rgba(255,255,255,.15);
+      cursor: pointer; transition: transform .15s ease, background .15s ease;
+    }
+    .p2s-block-ai-btn:hover { background: #2563eb; transform: translateY(-1px); }
+    body.p2s-in-studio [data-p2s-block]:hover > .p2s-block-ai-btn,
+    body.p2s-in-studio [data-p2s-block]:focus-within > .p2s-block-ai-btn { display: inline-flex; }
+  </style>
+</head>
+<body class="antialiased pb-16 md:pb-0 {{runtime.bodyEditClass}}">
+
+  {{#if marketing.countdownEnabled}}
+  <div id="p2sCountdownBar" data-end-at="{{marketing.countdownEndAt}}" class="bg-slate-900 text-white text-xs py-2 px-4 text-center flex flex-wrap items-center justify-center gap-2 border-b border-slate-800">
+    <span class="font-semibold text-amber-300">{{marketing.countdownLabel}}</span>
+    <span id="p2sCountdownTimer" class="font-mono font-bold tracking-wider bg-white/10 px-2.5 py-0.5 rounded-md">--:--:--</span>
+  </div>
+  {{/if}}
+
+  <div class="edit-mode-badge fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-xl items-center gap-2 whitespace-nowrap">
+    <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+    <span>Chế độ Sửa Nhanh: bấm vào văn bản hoặc ảnh để chỉnh trực tiếp</span>
+  </div>
+
+{{{blocksHtml}}}
+
+  {{#if marketing.hasAnyChat}}
+  <div class="hidden md:flex fixed bottom-6 right-6 z-40 flex-col gap-2.5 items-end">
+    {{#if marketing.hasZalo}}
+    <a href="{{url:marketing.zaloUrl}}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0068FF] hover:brightness-110 text-white text-xs font-bold shadow-lg transition">
+      <span>Chat Zalo</span>
+    </a>
+    {{/if}}
+    {{#if marketing.hasMessenger}}
+    <a href="{{url:marketing.messengerUrl}}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-gradient-to-r from-[#00B2FF] to-[#006AFF] hover:brightness-110 text-white text-xs font-bold shadow-lg transition">
+      <span>Messenger</span>
+    </a>
+    {{/if}}
+  </div>
+  {{/if}}
+
+  <div class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-xl border-t border-slate-200 p-2.5 flex gap-2">
+    <a href="tel:{{tel:meta.hotline}}" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold text-center flex items-center justify-center">Gọi ngay</a>
+    {{#if marketing.hasZalo}}
+    <a href="{{url:marketing.zaloUrl}}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 rounded-xl bg-[#0068FF] text-white text-xs font-bold text-center flex items-center justify-center">Zalo</a>
+    {{/if}}
+    {{#if marketing.hasMessenger}}
+    <a href="{{url:marketing.messengerUrl}}" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-[#0084FF] text-white text-xs font-bold text-center flex items-center justify-center">Chat</a>
+    {{/if}}
+    <a href="#orderSection" class="flex-[1.3] py-2.5 rounded-xl btn-brand text-xs font-bold text-center shadow-lg flex items-center justify-center">Đăng ký</a>
+  </div>
+
+  {{#if marketing.socialToastEnabled}}
+  <div id="p2sSocialToast" class="hidden fixed bottom-20 md:bottom-6 left-4 z-40 max-w-xs bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl shadow-xl p-3 pr-8 text-xs text-slate-700 transition-all">
+    <button type="button" id="p2sSocialToastClose" aria-label="Đóng thông báo" class="absolute top-2 right-2 w-6 h-6 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center text-xs">×</button>
+    <p id="p2sSocialToastText" class="font-semibold text-slate-800 leading-snug"></p>
+    <p class="text-[10px] text-emerald-600 font-bold mt-0.5">● Vừa đăng ký tư vấn</p>
+  </div>
+  {{/if}}
+
+  {{#if marketing.popupEnabled}}
+  <div id="p2sOfferPopup" data-delay="{{marketing.popupDelaySec}}" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="relative w-full max-w-md bg-white rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+      <button type="button" id="p2sPopupClose" aria-label="Đóng ưu đãi" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700 flex items-center justify-center text-sm font-bold">×</button>
+      <div class="space-y-1 pr-6">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold uppercase">Ưu đãi dành riêng cho bạn</span>
+        <h3 class="text-lg font-extrabold text-slate-900">{{marketing.popupTitle}}</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">{{marketing.popupOffer}}</p>
+      </div>
+      <form id="p2sPopupForm" class="space-y-2.5">
+        <input type="text" name="fullName" required placeholder="Họ và tên của bạn" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand">
+        <input type="tel" name="phone" required placeholder="Số điện thoại (Zalo)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus-brand">
+        <label class="flex items-start gap-2 text-[11px] text-slate-500 cursor-pointer">
+          <input id="p2sPopupConsent" type="checkbox" required class="mt-0.5 rounded border-slate-300">
+          <span>Tôi đồng ý cho {{theme.brandName}} liên hệ tư vấn theo <a href="{{url:marketing.privacyUrl}}" target="_blank" class="underline text-brand">chính sách bảo mật</a>.</span>
+        </label>
+        <p id="p2sPopupError" class="hidden text-xs font-semibold text-rose-600"></p>
+        <button id="p2sPopupSubmit" type="submit" class="w-full py-3 rounded-xl btn-brand text-sm font-bold shadow-lg hover:brightness-110 transition">Nhận Ưu Đãi Ngay</button>
+      </form>
+      <div id="p2sPopupDone" class="hidden text-center py-4 space-y-1">
+        <p class="text-base font-extrabold text-emerald-700">Đã giữ suất ưu đãi thành công!</p>
+        <p class="text-xs text-slate-500">Chuyên viên sẽ liên hệ với bạn trong ít phút.</p>
+      </div>
+    </div>
+  </div>
+  {{/if}}
+
+  <script>
+    (function () {
+      var LEAD_ENDPOINT = {{{runtime.leadEndpointJs}}};
+      var BRAND = {{{runtime.brandNameJs}}};
+      var AB_CFG = {{{runtime.abConfigJs}}};
+      var inStudio = window.parent !== window;
+      var selectedPackage = '';
+
+      // 0. A/B Testing 50/50 (chi chay tren trang xuat ban that)
+      if (!inStudio && AB_CFG && AB_CFG.enabled) {
+        try {
+          var abKey = 'p2s_ab_' + window.location.pathname;
+          var chosen = sessionStorage.getItem(abKey);
+          if (chosen !== 'A' && chosen !== 'B') {
+            chosen = Math.random() < 0.5 ? 'A' : 'B';
+            sessionStorage.setItem(abKey, chosen);
+          }
+          window.__p2sAbVariant = chosen;
+          if (chosen === 'B') {
+            var hEl = document.querySelector('[data-field="headline"]');
+            var shEl = document.querySelector('[data-field="subheadline"]');
+            var ctaEl = document.querySelector('[data-field="primaryCta"]');
+            if (hEl && AB_CFG.headlineB) hEl.textContent = AB_CFG.headlineB;
+            if (shEl && AB_CFG.subheadlineB) shEl.textContent = AB_CFG.subheadlineB;
+            if (ctaEl && AB_CFG.primaryCtaB) ctaEl.textContent = AB_CFG.primaryCtaB;
+          }
+        } catch (e) {}
+      }
+
+      // 1. Đếm ngược ưu đãi
+      var cdBar = document.getElementById('p2sCountdownBar');
+      var cdTimer = document.getElementById('p2sCountdownTimer');
+      if (cdBar && cdTimer) {
+        var endMs = new Date(cdBar.getAttribute('data-end-at') || '').getTime();
+        var tickCountdown = function () {
+          var diff = endMs - Date.now();
+          if (!endMs || diff <= 0) { cdBar.style.display = 'none'; return; }
+          var d = Math.floor(diff / 86400000);
+          var h = Math.floor((diff % 86400000) / 3600000);
+          var m = Math.floor((diff % 3600000) / 60000);
+          var s = Math.floor((diff % 60000) / 1000);
+          var pad = function (n) { return n < 10 ? '0' + n : String(n); };
+          cdTimer.textContent = (d > 0 ? d + ' ngày ' : '') + pad(h) + ':' + pad(m) + ':' + pad(s);
+        };
+        tickCountdown();
+        setInterval(tickCountdown, 1000);
+      }
+
+      // 2. Bắt UTM & Referrer lưu vào sessionStorage
+      var utmKey = 'p2s_utm_' + window.location.pathname;
+      var attribution = {};
+      try {
+        var savedUtm = sessionStorage.getItem(utmKey);
+        if (savedUtm) attribution = JSON.parse(savedUtm) || {};
+        var sp = new URLSearchParams(window.location.search);
+        var fields = [['utm_source','utmSource'],['utm_medium','utmMedium'],['utm_campaign','utmCampaign'],['utm_content','utmContent'],['utm_term','utmTerm']];
+        var changed = false;
+        fields.forEach(function (pair) {
+          var v = sp.get(pair[0]);
+          if (v) { attribution[pair[1]] = v.slice(0, 100); changed = true; }
+        });
+        if (!attribution.referrer && document.referrer) {
+          attribution.referrer = document.referrer.slice(0, 200);
+          changed = true;
+        }
+        if (changed) sessionStorage.setItem(utmKey, JSON.stringify(attribution));
+      } catch (e) {}
+
+      // 2b. Thanh kéo Before-After
+      document.querySelectorAll('[data-p2s-ba-slider]').forEach(function (slider) {
+        var box = slider.closest('[data-p2s-ba-box]');
+        if (!box) return;
+        var syncBa = function () { box.style.setProperty('--ba-pos', slider.value + '%'); };
+        slider.addEventListener('input', syncBa);
+        slider.addEventListener('change', syncBa);
+      });
+
+      // 3. Chọn gói từ Bảng giá -> cuộn xuống Form & điền sẵn
+      document.querySelectorAll('[data-p2s-select-package]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          if (document.body.classList.contains('edit-mode-active')) return;
+          var pkg = btn.getAttribute('data-p2s-select-package') || '';
+          if (!pkg) return;
+          selectedPackage = pkg.slice(0, 100);
+          var sec = document.getElementById('orderSection');
+          if (sec) { e.preventDefault(); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+          var noteInput = document.querySelector('#leadCaptureForm [name="note"]');
+          if (noteInput) {
+            var cur = String(noteInput.value || '').replace(/^Quan tâm gói:[^\n]*(\n|$)/, '').trim();
+            noteInput.value = 'Quan tâm gói: ' + selectedPackage + (cur ? '\n' + cur : '');
+          }
+          var nameInput = document.querySelector('#leadCaptureForm [name="fullName"]');
+          if (nameInput) setTimeout(function () { nameInput.focus(); }, 300);
+        });
+      });
+
+      var form = document.getElementById('leadCaptureForm');
+      var successMsg = document.getElementById('successMsg');
+      var submitBtn = document.getElementById('submitBtn');
+      var errorEl = document.getElementById('formError');
+
+      function showError(msg) { if (errorEl) { errorEl.textContent = msg; errorEl.classList.remove('hidden'); } }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (errorEl) errorEl.classList.add('hidden');
+          var fd = new FormData(form);
+          var fullName = String(fd.get('fullName') || '').trim();
+          var phone = String(fd.get('phone') || '').replace(/[\s.\-]/g, '');
+          var consentEl = document.getElementById('consentCheck');
+          if (fullName.length < 2) return showError('Vui lòng nhập họ và tên.');
+          if (!/^(\+84|0)\d{9,10}$/.test(phone)) return showError('Số điện thoại chưa đúng (VD: 0988123456).');
+          if (consentEl && !consentEl.checked) return showError('Vui lòng đồng ý với Chính sách bảo mật dữ liệu cá nhân.');
+
+          var leadEventId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+          function done() {
+            form.classList.add('hidden');
+            if (successMsg) successMsg.classList.remove('hidden');
+            if (!inStudio && typeof window.__p2sTrackLead === 'function') {
+              window.__p2sTrackLead({ content_name: selectedPackage || BRAND, event_id: leadEventId });
+            }
+          }
+          if (fd.get('website')) return done();
+
+          var leadAttr = Object.assign(
+            {},
+            attribution,
+            selectedPackage ? { selectedPackage: selectedPackage } : {},
+            window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {}
+          );
+          var lead = {
+            fullName: fullName,
+            phone: phone,
+            email: String(fd.get('email') || '').trim(),
+            note: String(fd.get('note') || '').trim(),
+            eventId: leadEventId,
+            sourceUrl: window.location.href,
+            brandName: BRAND,
+            consentAt: new Date().toISOString(),
+            attribution: Object.keys(leadAttr).length ? leadAttr : undefined
+          };
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang gửi...';
+          }
+
+          if (inStudio) {
+            window.parent.postMessage({ type: 'PROMPTTOSITE_LEAD_SUBMITTED', payload: lead }, '*');
+            return done();
+          }
+          fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) })
+            .then(function (r) { if (!r.ok) throw new Error('bad'); done(); })
+            .catch(function () {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Gửi Yêu Cầu Tư Vấn';
+              }
+              showError('Chưa gửi được, vui lòng thử lại hoặc gọi hotline.');
+            });
+        });
+      }
+
+      // 5. Popup uu dai & Social Proof Toast (chi chay khi mo trang that)
+      if (!inStudio) {
+        var toastBox = document.getElementById('p2sSocialToast');
+        var toastText = document.getElementById('p2sSocialToastText');
+        var toastClose = document.getElementById('p2sSocialToastClose');
+        if (toastBox && toastText) {
+          var sampleCustomers = [
+            'Anh Minh Tuấn (Hà Nội) vừa đặt lịch tư vấn',
+            'Chị Thanh Hương (TP.HCM) vừa nhận ưu đãi hôm nay',
+            'Anh Quốc Bảo (Đà Nẵng) vừa đăng ký giữ suất'
+          ];
+          var tIdx = 0;
+          var toastDismissed = false;
+          if (toastClose) toastClose.addEventListener('click', function () { toastDismissed = true; toastBox.classList.add('hidden'); });
+          setTimeout(function () {
+            if (toastDismissed) return;
+            toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
+            toastBox.classList.remove('hidden');
+            setInterval(function () {
+              if (toastDismissed) return;
+              tIdx += 1;
+              toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
+            }, 9000);
+          }, 4000);
+        }
+
+        var popup = document.getElementById('p2sOfferPopup');
+        var popupClose = document.getElementById('p2sPopupClose');
+        var popupForm = document.getElementById('p2sPopupForm');
+        var popupDone = document.getElementById('p2sPopupDone');
+        var popupErr = document.getElementById('p2sPopupError');
+        if (popup) {
+          var popKey = 'p2s_popup_seen_' + window.location.pathname;
+          var openPopup = function () {
+            try { if (sessionStorage.getItem(popKey)) return; sessionStorage.setItem(popKey, '1'); } catch (e) {}
+            popup.classList.remove('hidden');
+          };
+          var delaySec = Math.max(3, Number(popup.getAttribute('data-delay')) || 12);
+          setTimeout(openPopup, delaySec * 1000);
+          document.addEventListener('mouseleave', function (e) { if (e.clientY <= 4) openPopup(); });
+          if (popupClose) popupClose.addEventListener('click', function () { popup.classList.add('hidden'); });
+          popup.addEventListener('click', function (e) { if (e.target === popup) popup.classList.add('hidden'); });
+          if (popupForm) {
+            popupForm.addEventListener('submit', function (e) {
+              e.preventDefault();
+              if (popupErr) popupErr.classList.add('hidden');
+              var pfd = new FormData(popupForm);
+              var pName = String(pfd.get('fullName') || '').trim();
+              var pPhone = String(pfd.get('phone') || '').replace(/[\s.\-]/g, '');
+              var pConsent = document.getElementById('p2sPopupConsent');
+              if (pName.length < 2) { if (popupErr) { popupErr.textContent = 'Vui lòng nhập họ tên.'; popupErr.classList.remove('hidden'); } return; }
+              if (!/^(\+84|0)\d{9,10}$/.test(pPhone)) { if (popupErr) { popupErr.textContent = 'Số điện thoại không hợp lệ.'; popupErr.classList.remove('hidden'); } return; }
+              if (pConsent && !pConsent.checked) { if (popupErr) { popupErr.textContent = 'Vui lòng đồng ý chính sách bảo mật.'; popupErr.classList.remove('hidden'); } return; }
+              var pAttr = Object.assign({}, attribution, { selectedPackage: 'Popup Ưu Đãi' }, window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {});
+              fetch(LEAD_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullName: pName, phone: pPhone, note: 'Đăng ký từ Popup ưu đãi', brandName: BRAND, consentAt: new Date().toISOString(), attribution: pAttr })
+              }).then(function (r) {
+                if (!r.ok) throw new Error('err');
+                popupForm.classList.add('hidden');
+                if (popupDone) popupDone.classList.remove('hidden');
+                if (typeof window.__p2sTrackLead === 'function') window.__p2sTrackLead({ content_name: 'Popup Ưu Đãi' });
+              }).catch(function () {
+                if (popupErr) { popupErr.textContent = 'Gửi chưa thành công, vui lòng thử lại.'; popupErr.classList.remove('hidden'); }
+              });
+            });
+          }
+        }
+      }
+
+      document.querySelectorAll('.editable-text').forEach(function (el) {
+        el.addEventListener('blur', function () {
+          if (el.getAttribute('contenteditable') !== 'true') return;
+          window.parent.postMessage({
+            type: 'PROMPTTOSITE_TEXT_UPDATED',
+            payload: {
+              blockId: el.getAttribute('data-block-id') || '',
+              field: el.getAttribute('data-field') || '',
+              key: el.getAttribute('data-key') || '',
+              value: el.innerText.trim()
+            }
+          }, '*');
+        });
+        el.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
+        });
+        el.addEventListener('paste', function (e) {
+          e.preventDefault();
+          var text = (e.clipboardData || window.clipboardData).getData('text/plain');
+          document.execCommand('insertText', false, text);
+        });
+        el.addEventListener('click', function (e) {
+          if (el.getAttribute('contenteditable') === 'true') e.preventDefault();
+        });
+      });
+
+      document.querySelectorAll('[data-edit-image-block]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          window.parent.postMessage({
+            type: 'PROMPTTOSITE_IMAGE_EDIT',
+            payload: {
+              blockId: btn.getAttribute('data-edit-image-block') || '',
+              field: btn.getAttribute('data-edit-image-field') || 'heroImage',
+              key: btn.getAttribute('data-edit-image-field') || 'heroImage'
+            }
+          }, '*');
+        });
+      });
+
+      if (inStudio) {
+        document.body.classList.add('p2s-in-studio');
+      }
+
+      document.querySelectorAll('[data-p2s-block]').forEach(function (sec) {
+        var bid = sec.getAttribute('data-p2s-block') || '';
+        if (inStudio && bid) {
+          var aiBtn = document.createElement('button');
+          aiBtn.type = 'button';
+          aiBtn.className = 'p2s-block-ai-btn';
+          aiBtn.setAttribute('contenteditable', 'false');
+          aiBtn.textContent = '✨ Sửa bằng AI';
+          aiBtn.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            window.parent.postMessage({
+              type: 'PROMPTTOSITE_OPEN_BLOCK_AI',
+              payload: { blockId: bid }
+            }, '*');
+          });
+          sec.appendChild(aiBtn);
+        }
+        sec.addEventListener('click', function () {
+          if (!document.body.classList.contains('edit-mode-active')) return;
+          window.parent.postMessage({
+            type: 'PROMPTTOSITE_BLOCK_SELECT',
+            payload: { blockId: bid }
+          }, '*');
+        });
+      });
+
+      window.addEventListener('message', function (event) {
+        if (event.source !== window.parent || !event.data) return;
+        var d = event.data;
+
+        if (d.type === 'PROMPTTOSITE_TOGGLE_EDIT_MODE') {
+          var active = !!d.active;
+          document.body.classList.toggle('edit-mode-active', active);
+          // 5. Popup uu dai & Social Proof Toast (chi chay khi mo trang that)
+      if (!inStudio) {
+        var toastBox = document.getElementById('p2sSocialToast');
+        var toastText = document.getElementById('p2sSocialToastText');
+        var toastClose = document.getElementById('p2sSocialToastClose');
+        if (toastBox && toastText) {
+          var sampleCustomers = [
+            'Anh Minh Tuấn (Hà Nội) vừa đặt lịch tư vấn',
+            'Chị Thanh Hương (TP.HCM) vừa nhận ưu đãi hôm nay',
+            'Anh Quốc Bảo (Đà Nẵng) vừa đăng ký giữ suất'
+          ];
+          var tIdx = 0;
+          var toastDismissed = false;
+          if (toastClose) toastClose.addEventListener('click', function () { toastDismissed = true; toastBox.classList.add('hidden'); });
+          setTimeout(function () {
+            if (toastDismissed) return;
+            toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
+            toastBox.classList.remove('hidden');
+            setInterval(function () {
+              if (toastDismissed) return;
+              tIdx += 1;
+              toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
+            }, 9000);
+          }, 4000);
+        }
+
+        var popup = document.getElementById('p2sOfferPopup');
+        var popupClose = document.getElementById('p2sPopupClose');
+        var popupForm = document.getElementById('p2sPopupForm');
+        var popupDone = document.getElementById('p2sPopupDone');
+        var popupErr = document.getElementById('p2sPopupError');
+        if (popup) {
+          var popKey = 'p2s_popup_seen_' + window.location.pathname;
+          var openPopup = function () {
+            try { if (sessionStorage.getItem(popKey)) return; sessionStorage.setItem(popKey, '1'); } catch (e) {}
+            popup.classList.remove('hidden');
+          };
+          var delaySec = Math.max(3, Number(popup.getAttribute('data-delay')) || 12);
+          setTimeout(openPopup, delaySec * 1000);
+          document.addEventListener('mouseleave', function (e) { if (e.clientY <= 4) openPopup(); });
+          if (popupClose) popupClose.addEventListener('click', function () { popup.classList.add('hidden'); });
+          popup.addEventListener('click', function (e) { if (e.target === popup) popup.classList.add('hidden'); });
+          if (popupForm) {
+            popupForm.addEventListener('submit', function (e) {
+              e.preventDefault();
+              if (popupErr) popupErr.classList.add('hidden');
+              var pfd = new FormData(popupForm);
+              var pName = String(pfd.get('fullName') || '').trim();
+              var pPhone = String(pfd.get('phone') || '').replace(/[\s.\-]/g, '');
+              var pConsent = document.getElementById('p2sPopupConsent');
+              if (pName.length < 2) { if (popupErr) { popupErr.textContent = 'Vui lòng nhập họ tên.'; popupErr.classList.remove('hidden'); } return; }
+              if (!/^(\+84|0)\d{9,10}$/.test(pPhone)) { if (popupErr) { popupErr.textContent = 'Số điện thoại không hợp lệ.'; popupErr.classList.remove('hidden'); } return; }
+              if (pConsent && !pConsent.checked) { if (popupErr) { popupErr.textContent = 'Vui lòng đồng ý chính sách bảo mật.'; popupErr.classList.remove('hidden'); } return; }
+              var pAttr = Object.assign({}, attribution, { selectedPackage: 'Popup Ưu Đãi' }, window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {});
+              fetch(LEAD_ENDPOINT, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ fullName: pName, phone: pPhone, note: 'Đăng ký từ Popup ưu đãi', brandName: BRAND, consentAt: new Date().toISOString(), attribution: pAttr })
+              }).then(function (r) {
+                if (!r.ok) throw new Error('err');
+                popupForm.classList.add('hidden');
+                if (popupDone) popupDone.classList.remove('hidden');
+                if (typeof window.__p2sTrackLead === 'function') window.__p2sTrackLead({ content_name: 'Popup Ưu Đãi' });
+              }).catch(function () {
+                if (popupErr) { popupErr.textContent = 'Gửi chưa thành công, vui lòng thử lại.'; popupErr.classList.remove('hidden'); }
+              });
+            });
+          }
+        }
+      }
+
+      document.querySelectorAll('.editable-text').forEach(function (el) {
+            el.setAttribute('contenteditable', active ? 'true' : 'false');
+          });
+        }
+        if (d.type === 'PROMPTTOSITE_SET_PALETTE') {
+          if (/^#[0-9a-fA-F]{6}$/.test(d.primary)) document.documentElement.style.setProperty('--primary-color', d.primary);
+          if (/^#[0-9a-fA-F]{6}$/.test(d.accent)) document.documentElement.style.setProperty('--accent-color', d.accent);
+        }
+        if (d.type === 'PROMPTTOSITE_SET_FONT') {
+          if (typeof d.googleHref === 'string' && /^https:\/\/fonts\.googleapis\.com\//i.test(d.googleHref)) {
+            var fontLink = document.getElementById('p2sGoogleFontLink');
+            if (fontLink) fontLink.setAttribute('href', d.googleHref);
+          }
+          if (typeof d.fontCss === 'string' && d.fontCss) {
+            document.documentElement.style.setProperty('--font-body', d.fontCss);
+          }
+        }
+        if (d.type === 'PROMPTTOSITE_SET_IMAGE') {
+          var sel = d.blockId && d.field
+            ? '[data-block-id="' + d.blockId + '"][data-image-field="' + d.field + '"]'
+            : '#heroImgEl';
+          var imgEl = document.querySelector(sel) || document.getElementById('heroImgEl');
+          if (imgEl && typeof d.url === 'string' && d.url) {
+            imgEl.setAttribute('src', d.url);
+            imgEl.style.display = 'block';
+          }
+        }
+      });
+    })();
+  </script>
+  {{{runtime.pixelSnippet}}}
+</body>
+</html>

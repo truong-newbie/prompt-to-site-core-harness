@@ -1,0 +1,23 @@
+<section id="reviewSection" data-p2s-block="{{block.id}}" class="py-16 sm:py-20 bg-slate-50">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="text-center max-w-xl mx-auto mb-10 space-y-2">
+      <h2 class="text-xs uppercase tracking-[0.2em] font-bold text-brand editable-text" data-block-id="{{block.id}}" data-field="eyebrow" contenteditable="{{runtime.ce}}">{{props.eyebrow}}</h2>
+      <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {{#each props.items}}
+      <figure class="p-5 rounded-2xl bg-white border border-slate-200 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="text-amber-400 text-xs">{{stars:item.rating}}</span>
+          <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Đã xác thực</span>
+        </div>
+        <blockquote class="text-sm text-slate-700 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.comment" data-key="testi-comment-{{@index}}" contenteditable="{{runtime.ce}}">{{item.comment}}</blockquote>
+        <figcaption class="text-xs text-slate-500">
+          <strong class="text-slate-900 editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.name" data-key="testi-name-{{@index}}" contenteditable="{{runtime.ce}}">{{item.name}}</strong>
+          · <span class="editable-text" data-block-id="{{block.id}}" data-field="items.{{@index}}.role" data-key="testi-role-{{@index}}" contenteditable="{{runtime.ce}}">{{item.role}}</span>
+        </figcaption>
+      </figure>
+      {{/each}}
+    </div>
+  </div>
+</section>

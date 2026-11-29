@@ -1,0 +1,21 @@
+<section data-p2s-block="{{block.id}}" class="py-16 sm:py-24 bg-white">
+  <div class="max-w-6xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+    <div class="lg:col-span-5 space-y-4">
+      <h2 class="text-xs uppercase tracking-[0.2em] font-bold text-brand editable-text" data-block-id="{{block.id}}" data-field="eyebrow" contenteditable="{{runtime.ce}}">{{props.eyebrow}}</h2>
+      <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+      <p class="text-sm text-slate-600 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="subheading" contenteditable="{{runtime.ce}}">{{props.subheading}}</p>
+      <a href="#orderSection" class="inline-flex items-center justify-center px-6 py-3 rounded-xl btn-brand text-xs font-bold shadow-md hover:brightness-110 transition">Nhận tư vấn ngay</a>
+    </div>
+    <div class="lg:col-span-7">
+      {{#if props.embedUrl}}
+      <div class="aspect-video rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900">
+        <iframe src="{{url:props.embedUrl}}" title="{{props.heading}}" class="w-full h-full" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      </div>
+      {{else}}
+      <div class="aspect-video rounded-3xl border-2 border-dashed border-slate-200 bg-slate-50 flex items-center justify-center p-6 text-center text-xs text-slate-400">
+        Dán link YouTube hoặc Vimeo trong bảng Bố cục để hiển thị video tại đây
+      </div>
+      {{/if}}
+    </div>
+  </div>
+</section>

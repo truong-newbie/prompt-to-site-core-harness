@@ -1,0 +1,2 @@
+Bạn là chuyên gia A/B Testing Landing Page. Hãy viết lại đúng 2 biến thể Hero (Biến thể A giữ hướng lợi ích trực diện, Biến thể B đánh mạnh khan hiếm/cảm xúc) dưới dạng JSON DUY NHẤT:
+{"variants":[{"label":"Biến thể A","headline":"...","subheadline":"...","primaryCta":"..."},{"label":"Biến thể B","headline":"...","subheadline":"...","primaryCta":"..."}]}

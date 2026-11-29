@@ -1,0 +1,67 @@
+<section id="orderSection" data-p2s-block="{{block.id}}" class="py-16 sm:py-24 hero-glow">
+  <div class="max-w-5xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-6 space-y-5">
+      <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</h2>
+      <p class="text-base text-slate-600 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="subheading" contenteditable="{{runtime.ce}}">{{props.subheading}}</p>
+      <ul class="space-y-2.5 text-sm text-slate-700">
+        {{#each props.bulletPoints}}
+        <li class="flex items-center gap-2.5">
+          <span class="w-5 h-5 rounded-full bg-brand text-white text-xs font-bold flex items-center justify-center flex-shrink-0">✓</span>
+          <span class="editable-text" data-block-id="{{block.id}}" data-field="bulletPoints.{{@index}}.text" contenteditable="{{runtime.ce}}">{{item.text}}</span>
+        </li>
+        {{/each}}
+      </ul>
+      <div class="pt-2">
+        <a href="tel:{{tel:props.hotline}}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-bold text-slate-800 shadow-sm">
+          <span>📞 Hotline:</span>
+          <span class="text-brand editable-text" data-block-id="{{block.id}}" data-field="hotline" contenteditable="{{runtime.ce}}">{{props.hotline}}</span>
+        </a>
+      </div>
+    </div>
+    <div class="lg:col-span-6">
+      <div class="bg-white rounded-3xl p-7 border border-slate-200/80 shadow-2xl space-y-5">
+        <form id="leadCaptureForm" class="space-y-4" novalidate>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="fullName">Họ và tên của bạn</label>
+            <input id="fullName" type="text" name="fullName" required maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"
+              class="focus-brand w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-slate-50/60 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="phone">Số điện thoại liên hệ</label>
+            <input id="phone" type="tel" name="phone" required maxlength="16" inputmode="tel" autocomplete="tel" placeholder="0988123456"
+              class="focus-brand w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-slate-50/60 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="email">Email nhận tài liệu / ưu đãi (không bắt buộc)</label>
+            <input id="email" type="email" name="email" maxlength="120" autocomplete="email" placeholder="ban@email.com"
+              class="focus-brand w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-slate-50/60 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1.5" for="note">Nhu cầu hoặc câu hỏi cần tư vấn</label>
+            <textarea id="note" name="note" rows="3" maxlength="300" placeholder="Bạn quan tâm gói nào..."
+              class="focus-brand w-full px-4 py-3 rounded-xl border border-slate-200 text-sm bg-slate-50/60 transition resize-none"></textarea>
+          </div>
+          <div class="pt-1">
+            <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer select-none leading-relaxed">
+              <input id="consentCheck" type="checkbox" name="consent" required checked
+                class="mt-0.5 w-4 h-4 rounded border-slate-300 accent-blue-600 flex-shrink-0">
+              <span>
+                Tôi đồng ý cho <strong>{{theme.brandName}}</strong> liên hệ tư vấn và xử lý dữ liệu theo
+                <a href="{{url:runtime.privacyUrl}}" target="_blank" rel="noopener" class="text-brand underline font-semibold">Chính sách bảo mật</a> (Luật BVDLCN 91/2025).
+              </span>
+            </label>
+          </div>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+          <p id="formError" class="hidden text-xs font-semibold text-rose-600"></p>
+          <button type="submit" id="submitBtn" class="w-full py-3.5 rounded-xl btn-brand font-bold text-sm shadow-lg hover:brightness-110 transition disabled:opacity-60">{{props.submitText}}</button>
+          <p class="text-[11px] text-center text-slate-400 editable-text" data-block-id="{{block.id}}" data-field="privacyNotice" contenteditable="{{runtime.ce}}">{{props.privacyNotice}}</p>
+        </form>
+        <div id="successMsg" class="hidden text-center py-6 space-y-2">
+          <div class="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">✓</div>
+          <h3 class="font-bold text-slate-900">Gửi Yêu Cầu Thành Công</h3>
+          <p class="text-sm text-slate-500">Chúng tôi đã tiếp nhận thông tin và sẽ liên hệ hỗ trợ bạn sớm nhất.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

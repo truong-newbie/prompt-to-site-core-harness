@@ -1,0 +1,30 @@
+<section data-p2s-block="{{block.id}}" class="bg-slate-950 text-white py-16 sm:py-24 relative overflow-hidden">
+  <div class="max-w-6xl mx-auto px-4 relative z-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-cyan-300 text-xs font-bold">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          <span class="editable-text" data-block-id="{{block.id}}" data-field="badge" contenteditable="{{runtime.ce}}">{{props.badge}}</span>
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-extrabold leading-[1.15] tracking-tight editable-text" data-block-id="{{block.id}}" data-field="headline" data-key="headline" contenteditable="{{runtime.ce}}">{{props.headline}}</h1>
+        <p class="text-base md:text-lg text-slate-300 leading-relaxed max-w-xl mx-auto lg:mx-0 editable-text" data-block-id="{{block.id}}" data-field="subheadline" data-key="subheadline" contenteditable="{{runtime.ce}}">{{props.subheadline}}</p>
+        <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+          <a href="#orderSection" class="px-7 py-3.5 rounded-xl btn-brand text-sm font-bold text-center shadow-xl hover:brightness-110 transition editable-text" data-block-id="{{block.id}}" data-field="primaryCta" contenteditable="{{runtime.ce}}">{{props.primaryCta}}</a>
+          <a href="#pricingSection" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold text-center border border-white/15 transition editable-text" data-block-id="{{block.id}}" data-field="secondaryCta" contenteditable="{{runtime.ce}}">{{props.secondaryCta}}</a>
+        </div>
+        <p class="text-xs text-slate-400 pt-1">
+          <span class="text-amber-400">★★★★★</span>
+          <span class="ml-1.5 editable-text" data-block-id="{{block.id}}" data-field="trustNote" contenteditable="{{runtime.ce}}">{{props.trustNote}}</span>
+        </p>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="relative rounded-3xl overflow-hidden shadow-2xl border border-white/15 aspect-[4/4] bg-slate-900">
+          <img id="heroImgEl" data-block-id="{{block.id}}" data-image-field="heroImage" data-key="heroImage" src="{{url:props.heroImage}}" alt="{{theme.brandName}}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover">
+          <button type="button" data-edit-image-block="{{block.id}}" data-edit-image-field="heroImage" class="edit-image-btn absolute top-4 right-4 z-20 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-blue-600 text-white text-xs font-bold shadow-lg items-center gap-1.5 transition">
+            <span>🖼️</span><span>Đổi ảnh</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

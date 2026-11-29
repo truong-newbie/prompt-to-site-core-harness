@@ -1,0 +1,33 @@
+<section data-p2s-block="{{block.id}}" class="py-16 sm:py-24 bg-slate-50">
+  <div class="max-w-5xl mx-auto px-4">
+    <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+      <h2 class="text-xs uppercase tracking-[0.2em] font-bold text-brand editable-text" data-block-id="{{block.id}}" data-field="eyebrow" contenteditable="{{runtime.ce}}">{{props.eyebrow}}</h2>
+      <p class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</p>
+      <p class="text-sm text-slate-500 editable-text" data-block-id="{{block.id}}" data-field="subheading" contenteditable="{{runtime.ce}}">{{props.subheading}}</p>
+    </div>
+
+    <div data-p2s-ba-box class="relative mx-auto max-w-3xl aspect-[16/10] sm:aspect-[16/9] rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-slate-900 select-none" style="--ba-pos: 50%;">
+      <img data-block-id="{{block.id}}" data-image-field="afterImage" src="{{url:props.afterImage}}" alt="{{props.afterLabel}}" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover pointer-events-none">
+      <div data-p2s-ba-before class="absolute inset-0 overflow-hidden pointer-events-none" style="clip-path: inset(0 calc(100% - var(--ba-pos)) 0 0);">
+        <img data-block-id="{{block.id}}" data-image-field="beforeImage" src="{{url:props.beforeImage}}" alt="{{props.beforeLabel}}" referrerpolicy="no-referrer" class="w-full h-full object-cover">
+      </div>
+
+      <span class="absolute bottom-3 left-3 px-3 py-1 rounded-full bg-slate-900/80 text-white text-[11px] font-bold uppercase tracking-wider pointer-events-none editable-text" data-block-id="{{block.id}}" data-field="beforeLabel" contenteditable="{{runtime.ce}}">{{props.beforeLabel}}</span>
+      <span class="absolute bottom-3 right-3 px-3 py-1 rounded-full bg-brand text-white text-[11px] font-bold uppercase tracking-wider shadow pointer-events-none editable-text" data-block-id="{{block.id}}" data-field="afterLabel" contenteditable="{{runtime.ce}}">{{props.afterLabel}}</span>
+
+      <button type="button" data-edit-image-block="{{block.id}}" data-edit-image-field="beforeImage" class="edit-image-btn absolute top-3 left-3 z-30 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-blue-600 text-white text-[11px] font-bold shadow-md items-center gap-1 transition">
+        <span>Đổi ảnh Trước</span>
+      </button>
+      <button type="button" data-edit-image-block="{{block.id}}" data-edit-image-field="afterImage" class="edit-image-btn absolute top-3 right-3 z-30 px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-blue-600 text-white text-[11px] font-bold shadow-md items-center gap-1 transition">
+        <span>Đổi ảnh Sau</span>
+      </button>
+
+      <div data-p2s-ba-handle class="absolute inset-y-0 z-10 w-0.5 bg-white shadow-[0_0_12px_rgba(0,0,0,0.45)] pointer-events-none" style="left: var(--ba-pos);">
+        <div class="w-9 h-9 -ml-[17px] rounded-full bg-white text-slate-800 shadow-xl border border-slate-200 flex items-center justify-center absolute top-1/2 -translate-y-1/2 text-xs font-extrabold">⇄</div>
+      </div>
+
+      <input type="range" min="5" max="95" value="50" data-p2s-ba-slider aria-label="Kéo để so sánh Trước và Sau" class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-ew-resize">
+    </div>
+    <p class="text-center text-xs text-slate-400 mt-3">Kéo thanh trượt trái / phải để xem sự thay đổi thực tế</p>
+  </div>
+</section>

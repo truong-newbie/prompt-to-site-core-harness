@@ -1,0 +1,20 @@
+<section data-p2s-block="{{block.id}}" class="hero-glow py-14 sm:py-20">
+  <div class="max-w-4xl mx-auto px-4 text-center space-y-6">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-soft border border-brand-soft text-brand text-xs font-bold">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand"></span>
+      <span class="editable-text" data-block-id="{{block.id}}" data-field="badge" contenteditable="{{runtime.ce}}">{{props.badge}}</span>
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 leading-[1.15] tracking-tight editable-text" data-block-id="{{block.id}}" data-field="headline" data-key="headline" contenteditable="{{runtime.ce}}">{{props.headline}}</h1>
+    <p class="text-base md:text-lg text-slate-600 leading-relaxed max-w-2xl mx-auto editable-text" data-block-id="{{block.id}}" data-field="subheadline" data-key="subheadline" contenteditable="{{runtime.ce}}">{{props.subheadline}}</p>
+    <div class="flex flex-col sm:flex-row gap-3 justify-center">
+      <a href="#orderSection" class="px-7 py-3.5 rounded-xl btn-brand text-sm font-bold shadow-xl hover:brightness-110 transition editable-text" data-block-id="{{block.id}}" data-field="primaryCta" contenteditable="{{runtime.ce}}">{{props.primaryCta}}</a>
+      <a href="#pricingSection" class="px-6 py-3.5 rounded-xl bg-white text-slate-700 text-sm font-semibold border border-slate-200 shadow-sm hover:bg-slate-50 transition editable-text" data-block-id="{{block.id}}" data-field="secondaryCta" contenteditable="{{runtime.ce}}">{{props.secondaryCta}}</a>
+    </div>
+    <div class="relative mt-8 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 aspect-[16/9] bg-slate-100">
+      <img id="heroImgEl" data-block-id="{{block.id}}" data-image-field="heroImage" data-key="heroImage" src="{{url:props.heroImage}}" alt="{{theme.brandName}}" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-full h-full object-cover">
+      <button type="button" data-edit-image-block="{{block.id}}" data-edit-image-field="heroImage" class="edit-image-btn absolute top-4 right-4 z-20 px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-blue-600 text-white text-xs font-bold shadow-lg items-center gap-1.5 transition">
+        <span>🖼️</span><span>Đổi ảnh</span>
+      </button>
+    </div>
+  </div>
+</section>
