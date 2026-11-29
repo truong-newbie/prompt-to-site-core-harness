@@ -307,12 +307,26 @@ func (s *Server) handlePatchBlock(w http.ResponseWriter, r *http.Request) {
 		ServiceAuthError(w)
 		return
 	}
-	var req skills.PatchBlockInput
+	var req struct {
+		BlockDoc    renderer.BlockDocumentV2 `json:"blockDoc"`
+		BlockID     string                   `json:"blockId"`
+		Prompt      string                   `json:"prompt"`
+		QuickAction string                   `json:"quickAction"`
+		Provider    string                   `json:"provider"`
+		UserAPIKey  string                   `json:"userApiKey"`
+	}
 	if err := json.Unmarshal(body, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
 		return
 	}
-	doc, html, prov, pErr := skills.PatchBlock(r.Context(), req)
+	doc, html, prov, pErr := skills.PatchBlock(r.Context(), skills.PatchBlockInput{
+		BlockDoc:    req.BlockDoc,
+		BlockID:     req.BlockID,
+		Prompt:      req.Prompt,
+		QuickAction: req.QuickAction,
+		Provider:    req.Provider,
+		UserAPIKey:  req.UserAPIKey,
+	})
 	if pErr != nil {
 		status := http.StatusBadRequest
 		if errors.Is(pErr, guardrails.ErrUnsafePrompt) || errors.Is(pErr, guardrails.ErrPromptTooLong) || errors.Is(pErr, guardrails.ErrPromptLeakDetected) {

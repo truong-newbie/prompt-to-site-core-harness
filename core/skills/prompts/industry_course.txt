@@ -1,0 +1,7 @@
+CHUYÊN NGÀNH KHÓA HỌC, ĐÀO TẠO & EDTECH:
+- Tiêu đề đánh mạnh kỹ năng thực chiến, rút ngắn thời gian học và cơ hội tăng thu nhập/việc làm sau lộ trình cụ thể (ví dụ 30 ngày / 8 tuần).
+- Subheadline nhấn mạnh 80% thực hành dự án thật, mentor sửa bài 1:1 và hỗ trợ đầu ra.
+- Features nêu rõ: (1) Dự án thực tế doanh nghiệp, (2) Mentor kèm 1:1 hằng tuần, (3) Tài liệu & video trọn đời.
+- Pricing chia 3 mức: Tự học -> Chuyên sâu kèm Mentor 1:1 (BÁN CHẠY NHẤT) -> Đào tạo doanh nghiệp.
+- DiscountText ưu tiên học bổng hoặc ưu đãi giữ suất giới hạn số lượng học viên.
+- Gợi ý heroVariant: "video-lead" hoặc "split-image"; featuresVariant: "bento-grid".

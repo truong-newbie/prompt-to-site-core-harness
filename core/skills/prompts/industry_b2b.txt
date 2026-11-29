@@ -1,0 +1,6 @@
+CHUYÊN NGÀNH DOANH NGHIỆP, DỊCH VỤ B2B & PHẦN MỀM:
+- Tiêu đề tập trung vào ROI đo lường được (tiết kiệm chi phí, tăng tỷ lệ chuyển đổi, tự động hóa quy trình) trong thời gian triển khai rõ ràng.
+- Subheadline nêu rõ năng lực triển khai trọn gói, SLA cam kết tiến độ và xuất hóa đơn VAT đầy đủ.
+- Features nhấn mạnh: (1) Triển khai nhanh chuẩn hóa quy trình, (2) Báo cáo số liệu minh bạch thời gian thực, (3) Hỗ trợ kỹ thuật 1:1 & bảo hành dài hạn.
+- Pricing chia 3 gói: Khởi động -> Tăng trưởng chuyên nghiệp (BÁN CHẠY NHẤT) -> Giải pháp toàn diện Enterprise.
+- Gợi ý heroVariant: "video-lead" hoặc "dark-spotlight"; featuresVariant: "bento-grid".

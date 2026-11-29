@@ -1,0 +1,55 @@
+<section id="orderSection" data-p2s-block="{{block.id}}" class="py-16 sm:py-24 btn-brand">
+  <div class="max-w-4xl mx-auto px-4">
+    <div class="bg-white text-slate-900 rounded-3xl p-7 sm:p-10 shadow-2xl grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <div class="md:col-span-5 space-y-3">
+        {{#if props.discountText}}
+        <span class="inline-flex px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">{{props.discountText}}</span>
+        {{/if}}
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight editable-text" data-block-id="{{block.id}}" data-field="heading" contenteditable="{{runtime.ce}}">{{props.heading}}</h2>
+        <p class="text-sm text-slate-600 leading-relaxed editable-text" data-block-id="{{block.id}}" data-field="subheading" contenteditable="{{runtime.ce}}">{{props.subheading}}</p>
+        {{#if props.hotline}}
+        <p class="text-xs font-bold text-slate-700 pt-2">Hotline hỗ trợ: <a href="tel:{{tel:props.hotline}}" class="text-brand underline">{{props.hotline}}</a></p>
+        {{/if}}
+      </div>
+
+      <div class="md:col-span-7">
+        <form id="leadCaptureForm" class="space-y-3.5" novalidate>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="fullName">Họ và tên</label>
+            <input id="fullName" type="text" name="fullName" required maxlength="80" autocomplete="name" placeholder="Nguyễn Văn A"
+              class="focus-brand w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/70 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="phone">Số điện thoại</label>
+            <input id="phone" type="tel" name="phone" required maxlength="16" inputmode="tel" autocomplete="tel" placeholder="0988123456"
+              class="focus-brand w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/70 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="email">Email (không bắt buộc)</label>
+            <input id="email" type="email" name="email" maxlength="120" autocomplete="email" placeholder="ban@email.com"
+              class="focus-brand w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/70 transition">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="note">Nhu cầu tư vấn</label>
+            <textarea id="note" name="note" rows="2" maxlength="300" placeholder="Gói bạn quan tâm hoặc câu hỏi..."
+              class="focus-brand w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-slate-50/70 transition resize-none"></textarea>
+          </div>
+          <label class="flex items-start gap-2 text-xs text-slate-600 cursor-pointer select-none leading-relaxed">
+            <input id="consentCheck" type="checkbox" name="consent" required checked class="mt-0.5 w-4 h-4 rounded border-slate-300 accent-blue-600 flex-shrink-0">
+            <span>Tôi đồng ý cho <strong>{{theme.brandName}}</strong> liên hệ theo <a href="{{url:runtime.privacyUrl}}" target="_blank" rel="noopener" class="text-brand underline font-semibold">Chính sách bảo mật</a>.</span>
+          </label>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0">
+          <p id="formError" class="hidden text-xs font-semibold text-rose-600"></p>
+          <button type="submit" id="submitBtn" class="w-full py-3 rounded-xl btn-brand font-bold text-sm shadow-lg hover:brightness-110 transition disabled:opacity-60">{{props.submitText}}</button>
+          <p class="text-[11px] text-center text-slate-400 editable-text" data-block-id="{{block.id}}" data-field="privacyNotice" contenteditable="{{runtime.ce}}">{{props.privacyNotice}}</p>
+        </form>
+
+        <div id="successMsg" class="hidden text-center py-6 space-y-2">
+          <div class="w-12 h-12 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold">✓</div>
+          <h3 class="font-bold text-slate-900">Gửi Yêu Cầu Thành Công</h3>
+          <p class="text-sm text-slate-500">Chúng tôi sẽ liên hệ hỗ trợ bạn trong ít phút.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

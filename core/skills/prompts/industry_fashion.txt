@@ -1,0 +1,6 @@
+CHUYÊN NGÀNH THỜI TRANG, MỸ PHẨM & BOUTIQUE:
+- Giọng văn tinh tế, tôn dáng/tôn khí chất, nêu chất liệu cao cấp (lụa, linen, cotton organic...) và số lượng bộ sưu tập giới hạn.
+- Subheadline cam kết ảnh thật 100%, kiểm tra hàng trước thanh toán, đổi size tận nhà trong 7 ngày.
+- Features tập trung vào: (1) Chất liệu thoáng mát giữ form, (2) Thiết kế chuẩn dáng người Việt, (3) Chính sách đổi size & freeship linh hoạt.
+- Pricing gợi ý theo đơn lẻ, Combo 2-3 món tiết kiệm (BÁN CHẠY NHẤT), và Set quà tặng/VIP.
+- Gợi ý heroVariant: "editorial-luxury"; featuresVariant: "bento-grid".

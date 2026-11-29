@@ -105,3 +105,33 @@ func TestRenderer_XSSAndCSSInjectionAndSafeURL(t *testing.T) {
 		t.Fatal("expected plain http:// URL to be blocked")
 	}
 }
+
+func TestRenderer_AllSixPremiumVariantsAndXSS(t *testing.T) {
+	variants := []struct {
+		typ     string
+		variant string
+		props   map[string]any
+	}{
+		{"hero", "editorial-luxury", map[string]any{"badge": "<script>1</script>", "headline": "Luxury", "subheadline": "Sub", "heroImage": "javascript:alert(1)", "primaryCta": "Go", "secondaryCta": "Price", "trustNote": "5*", "cardTitle": "T", "cardSubtitle": "S"}},
+		{"hero", "video-lead", map[string]any{"badge": "B", "headline": "Video", "subheadline": "Sub", "heroImage": "https://example.com/a.jpg", "primaryCta": "Go", "secondaryCta": "Price", "trustNote": "5*", "cardTitle": "T", "cardSubtitle": "S", "hotline": "0901234567"}},
+		{"features", "bento-grid", map[string]any{"eyebrow": "E", "heading": "H", "items": []map[string]any{{"icon": "⚡", "title": "<script>x</script>", "desc": "D"}}}},
+		{"pricing", "featured-ribbon", map[string]any{"eyebrow": "E", "heading": "H", "subheading": "S", "items": []map[string]any{{"name": "Pro", "price": "499k", "originalPrice": "999k", "desc": "D", "badge": "HOT"}}}},
+		{"testimonials", "metric-cards", map[string]any{"eyebrow": "E", "heading": "H", "items": []map[string]any{{"name": "An", "role": "CEO", "comment": "<img src=x onerror=alert(1)>", "rating": 5}}}},
+		{"cta", "urgency-banner", map[string]any{"heading": "Order", "subheading": "Fast", "discountText": "-50%", "hotline": "0901234567", "submitText": "Send", "privacyNotice": "Safe"}},
+	}
+
+	for _, tc := range variants {
+		doc := BlockDocumentV2{
+			SchemaVersion: 2,
+			Theme:         BlockTheme{BrandName: "TestBrand", PrimaryColorHex: "#1d4ed8", AccentColorHex: "#0284c7"},
+			Blocks:        []BlockItem{{ID: "blk_" + tc.typ, Type: tc.typ, Variant: tc.variant, Visible: true, Props: tc.props}},
+		}
+		out := RenderBlockDocumentHTML(doc, RenderOptions{EditMode: true, PrivacyURL: "/chinh-sach"})
+		if len(out) == 0 || !strings.Contains(out, "blk_"+tc.typ) {
+			t.Fatalf("variant %s/%s failed to render", tc.typ, tc.variant)
+		}
+		if strings.Contains(out, "<script>1</script>") || strings.Contains(out, "<script>x</script>") || strings.Contains(out, "<img src=x onerror=alert(1)>") || strings.Contains(out, "javascript:alert(1)") {
+			t.Fatalf("variant %s/%s failed XSS check", tc.typ, tc.variant)
+		}
+	}
+}
