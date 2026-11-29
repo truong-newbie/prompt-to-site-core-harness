@@ -795,22 +795,61 @@ func GenerateStage(ctx context.Context, in GenerateStageInput) (GenerateStageOut
 				return GenerateStageOutput{}, leakErr
 			}
 			if obj, parseErr := llm.ExtractJSONObject(res.RawJSON); parseErr == nil {
-				if sp, ok := obj["socialProof"].([]any); ok && len(sp) > 0 {
-					if idx := findBlockIdx(&doc, "blk_social"); idx >= 0 {
-						if doc.Blocks[idx].Props == nil {
-							doc.Blocks[idx].Props = map[string]any{}
+				if rawSP, ok := obj["socialProof"]; ok {
+					var normSP []map[string]any
+					if b, mErr := json.Marshal(rawSP); mErr == nil {
+						var items []struct {
+							Value string `json:"value"`
+							Label string `json:"label"`
 						}
-						doc.Blocks[idx].Props["items"] = sp
+						if json.Unmarshal(b, &items) == nil {
+							for _, it := range items {
+								if len(normSP) >= 4 {
+									break
+								}
+								if strings.TrimSpace(it.Value) != "" && strings.TrimSpace(it.Label) != "" {
+									normSP = append(normSP, map[string]any{"value": strings.TrimSpace(it.Value), "label": strings.TrimSpace(it.Label)})
+								}
+							}
+						}
+					}
+					if len(normSP) > 0 {
+						if idx := findBlockIdx(&doc, "blk_social"); idx >= 0 {
+							if doc.Blocks[idx].Props == nil {
+								doc.Blocks[idx].Props = map[string]any{}
+							}
+							doc.Blocks[idx].Props["items"] = normSP
+						}
 					}
 				}
-				if feats, ok := obj["features"].([]any); ok && len(feats) > 0 {
-					if idx := findBlockIdx(&doc, "blk_features"); idx >= 0 {
-						if doc.Blocks[idx].Props == nil {
-							doc.Blocks[idx].Props = map[string]any{}
+				if rawFeats, ok := obj["features"]; ok {
+					var normFeats []map[string]any
+					if b, mErr := json.Marshal(rawFeats); mErr == nil {
+						var items []FeatureItem
+						if json.Unmarshal(b, &items) == nil {
+							for _, f := range items {
+								if len(normFeats) >= 6 {
+									break
+								}
+								if strings.TrimSpace(f.Title) != "" && strings.TrimSpace(f.Desc) != "" {
+									icon := strings.TrimSpace(f.Icon)
+									if icon == "" {
+										icon = "✨"
+									}
+									normFeats = append(normFeats, map[string]any{"title": strings.TrimSpace(f.Title), "desc": strings.TrimSpace(f.Desc), "icon": icon})
+								}
+							}
 						}
-						doc.Blocks[idx].Props["items"] = feats
-						if h, ok := obj["featuresHeading"].(string); ok && strings.TrimSpace(h) != "" {
-							doc.Blocks[idx].Props["heading"] = strings.TrimSpace(h)
+					}
+					if len(normFeats) > 0 {
+						if idx := findBlockIdx(&doc, "blk_features"); idx >= 0 {
+							if doc.Blocks[idx].Props == nil {
+								doc.Blocks[idx].Props = map[string]any{}
+							}
+							doc.Blocks[idx].Props["items"] = normFeats
+							if h, ok := obj["featuresHeading"].(string); ok && strings.TrimSpace(h) != "" {
+								doc.Blocks[idx].Props["heading"] = strings.TrimSpace(h)
+							}
 						}
 					}
 				}
@@ -851,28 +890,94 @@ func GenerateStage(ctx context.Context, in GenerateStageInput) (GenerateStageOut
 				return GenerateStageOutput{}, leakErr
 			}
 			if obj, parseErr := llm.ExtractJSONObject(res.RawJSON); parseErr == nil {
-				if pricing, ok := obj["pricing"].([]any); ok && len(pricing) > 0 {
-					if idx := findBlockIdx(&doc, "blk_pricing"); idx >= 0 {
-						if doc.Blocks[idx].Props == nil {
-							doc.Blocks[idx].Props = map[string]any{}
+				if rawPricing, ok := obj["pricing"]; ok {
+					var normPricing []map[string]any
+					if b, mErr := json.Marshal(rawPricing); mErr == nil {
+						var items []PricingItem
+						if json.Unmarshal(b, &items) == nil {
+							for _, p := range items {
+								if len(normPricing) >= 4 {
+									break
+								}
+								if strings.TrimSpace(p.Name) != "" && strings.TrimSpace(p.Price) != "" {
+									normPricing = append(normPricing, map[string]any{
+										"name":          strings.TrimSpace(p.Name),
+										"price":         strings.TrimSpace(p.Price),
+										"originalPrice": strings.TrimSpace(p.OriginalPrice),
+										"desc":          strings.TrimSpace(p.Desc),
+										"badge":         strings.TrimSpace(p.Badge),
+									})
+								}
+							}
 						}
-						doc.Blocks[idx].Props["items"] = pricing
+					}
+					if len(normPricing) > 0 {
+						if idx := findBlockIdx(&doc, "blk_pricing"); idx >= 0 {
+							if doc.Blocks[idx].Props == nil {
+								doc.Blocks[idx].Props = map[string]any{}
+							}
+							doc.Blocks[idx].Props["items"] = normPricing
+						}
 					}
 				}
-				if testis, ok := obj["testimonials"].([]any); ok && len(testis) > 0 {
-					if idx := findBlockIdx(&doc, "blk_testimonials"); idx >= 0 {
-						if doc.Blocks[idx].Props == nil {
-							doc.Blocks[idx].Props = map[string]any{}
+				if rawTestis, ok := obj["testimonials"]; ok {
+					var normTestis []map[string]any
+					if b, mErr := json.Marshal(rawTestis); mErr == nil {
+						var items []TestimonialItem
+						if json.Unmarshal(b, &items) == nil {
+							for _, t := range items {
+								if len(normTestis) >= 4 {
+									break
+								}
+								if strings.TrimSpace(t.Name) != "" && strings.TrimSpace(t.Comment) != "" {
+									rating := t.Rating
+									if rating < 1 || rating > 5 {
+										rating = 5
+									}
+									normTestis = append(normTestis, map[string]any{
+										"name":    strings.TrimSpace(t.Name),
+										"role":    strings.TrimSpace(t.Role),
+										"comment": strings.TrimSpace(t.Comment),
+										"rating":  rating,
+									})
+								}
+							}
 						}
-						doc.Blocks[idx].Props["items"] = testis
+					}
+					if len(normTestis) > 0 {
+						if idx := findBlockIdx(&doc, "blk_testimonials"); idx >= 0 {
+							if doc.Blocks[idx].Props == nil {
+								doc.Blocks[idx].Props = map[string]any{}
+							}
+							doc.Blocks[idx].Props["items"] = normTestis
+						}
 					}
 				}
-				if faqs, ok := obj["faq"].([]any); ok && len(faqs) > 0 {
-					if idx := findBlockIdx(&doc, "blk_faq"); idx >= 0 {
-						if doc.Blocks[idx].Props == nil {
-							doc.Blocks[idx].Props = map[string]any{}
+				if rawFaqs, ok := obj["faq"]; ok {
+					var normFaqs []map[string]any
+					if b, mErr := json.Marshal(rawFaqs); mErr == nil {
+						var items []FAQItem
+						if json.Unmarshal(b, &items) == nil {
+							for _, q := range items {
+								if len(normFaqs) >= 6 {
+									break
+								}
+								if strings.TrimSpace(q.Question) != "" && strings.TrimSpace(q.Answer) != "" {
+									normFaqs = append(normFaqs, map[string]any{
+										"question": strings.TrimSpace(q.Question),
+										"answer":   strings.TrimSpace(q.Answer),
+									})
+								}
+							}
 						}
-						doc.Blocks[idx].Props["items"] = faqs
+					}
+					if len(normFaqs) > 0 {
+						if idx := findBlockIdx(&doc, "blk_faq"); idx >= 0 {
+							if doc.Blocks[idx].Props == nil {
+								doc.Blocks[idx].Props = map[string]any{}
+							}
+							doc.Blocks[idx].Props["items"] = normFaqs
+						}
 					}
 				}
 				if idx := findBlockIdx(&doc, "blk_cta"); idx >= 0 {
