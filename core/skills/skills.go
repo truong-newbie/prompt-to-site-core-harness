@@ -778,7 +778,11 @@ func GenerateStage(ctx context.Context, in GenerateStageInput) (GenerateStageOut
 		} else {
 			doc = MigrateConfigV1ToV2(fallback, ind)
 		}
-		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"socialProof\": [{\"value\": \"...\", \"label\": \"...\"} (4 mục)], \"featuresHeading\": \"...\", \"features\": [{\"title\": \"...\", \"desc\": \"...\", \"icon\": \"emoji\"} (3 mục)]}. Không giải thích, không markdown.\n%s", doc.Theme.BrandName, playbook)
+		safeBrand := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(doc.Theme.BrandName, "\n", " "), "\r", " "))
+		if runes := []rune(safeBrand); len(runes) > 80 {
+			safeBrand = string(runes[:80])
+		}
+		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"socialProof\": [{\"value\": \"...\", \"label\": \"...\"} (4 mục)], \"featuresHeading\": \"...\", \"features\": [{\"title\": \"...\", \"desc\": \"...\", \"icon\": \"emoji\"} (3 mục)]}. Không giải thích, không markdown.\n%s", safeBrand, playbook)
 		res, err := llm.GenerateJSON(ctx, llm.Request{
 			SystemPrompt: stagePrompt,
 			UserPrompt:   in.Prompt,
@@ -830,7 +834,11 @@ func GenerateStage(ctx context.Context, in GenerateStageInput) (GenerateStageOut
 		} else {
 			doc = MigrateConfigV1ToV2(fallback, ind)
 		}
-		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"pricing\": [{\"name\": \"...\", \"price\": \"...\", \"originalPrice\": \"...\", \"desc\": \"...\", \"badge\": \"...\"} (3 gói)], \"testimonials\": [{\"name\": \"...\", \"role\": \"...\", \"comment\": \"...\", \"rating\": 5} (2-3 đánh giá)], \"faq\": [{\"question\": \"...\", \"answer\": \"...\"} (2-3 câu)], \"ctaHeading\": \"...\", \"ctaSubheading\": \"...\"}. Không giải thích, không markdown.\n%s", doc.Theme.BrandName, playbook)
+		safeBrand := strings.TrimSpace(strings.ReplaceAll(strings.ReplaceAll(doc.Theme.BrandName, "\n", " "), "\r", " "))
+		if runes := []rune(safeBrand); len(runes) > 80 {
+			safeBrand = string(runes[:80])
+		}
+		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"pricing\": [{\"name\": \"...\", \"price\": \"...\", \"originalPrice\": \"...\", \"desc\": \"...\", \"badge\": \"...\"} (3 gói)], \"testimonials\": [{\"name\": \"...\", \"role\": \"...\", \"comment\": \"...\", \"rating\": 5} (2-3 đánh giá)], \"faq\": [{\"question\": \"...\", \"answer\": \"...\"} (2-3 câu)], \"ctaHeading\": \"...\", \"ctaSubheading\": \"...\"}. Không giải thích, không markdown.\n%s", safeBrand, playbook)
 		res, err := llm.GenerateJSON(ctx, llm.Request{
 			SystemPrompt: stagePrompt,
 			UserPrompt:   in.Prompt,

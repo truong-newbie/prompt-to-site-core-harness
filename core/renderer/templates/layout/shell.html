@@ -124,6 +124,12 @@
     body.p2s-in-studio [data-p2s-block].p2s-block-updated {
       animation: p2sRevealPulse 1.4s ease-out forwards;
     }
+    @media (prefers-reduced-motion: reduce) {
+      .p2s-live-overlay,
+      body.p2s-in-studio [data-p2s-block].p2s-block-updated {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="antialiased pb-16 md:pb-0 {{runtime.bodyEditClass}}">
@@ -208,8 +214,11 @@
       var LEAD_ENDPOINT = {{{runtime.leadEndpointJs}}};
       var BRAND = {{{runtime.brandNameJs}}};
       var AB_CFG = {{{runtime.abConfigJs}}};
-      var inStudio = window.parent !== window;
+      // Chỉ bật chế độ Studio khi chạy trong iframe srcdoc (không bao giờ bật trên trang xuất bản thật)
+      var inStudio = window.parent !== window && (window.location.href === 'about:srcdoc' || window.location.protocol === 'about:');
       var selectedPackage = '';
+      var SAFE_BLOCK_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
+      var SAFE_IMG_URL_RE = /^(https:\/\/|\/uploads\/|data:image\/(jpeg|png|webp);base64,)/i;
 
       // 0. A/B Testing 50/50 (chi chay tren trang xuat ban that)
       if (!inStudio && AB_CFG && AB_CFG.enabled) {
@@ -271,99 +280,107 @@
         if (changed) sessionStorage.setItem(utmKey, JSON.stringify(attribution));
       } catch (e) {}
 
-      // 2b. Thanh kéo Before-After
-      document.querySelectorAll('[data-p2s-ba-slider]').forEach(function (slider) {
-        var box = slider.closest('[data-p2s-ba-box]');
-        if (!box) return;
-        var syncBa = function () { box.style.setProperty('--ba-pos', slider.value + '%'); };
-        slider.addEventListener('input', syncBa);
-        slider.addEventListener('change', syncBa);
-      });
+      function bindInteractiveParts(root) {
+        if (!root || !root.querySelectorAll) return;
 
-      // 3. Chọn gói từ Bảng giá -> cuộn xuống Form & điền sẵn
-      document.querySelectorAll('[data-p2s-select-package]').forEach(function (btn) {
-        btn.addEventListener('click', function (e) {
-          if (document.body.classList.contains('edit-mode-active')) return;
-          var pkg = btn.getAttribute('data-p2s-select-package') || '';
-          if (!pkg) return;
-          selectedPackage = pkg.slice(0, 100);
-          var sec = document.getElementById('orderSection');
-          if (sec) { e.preventDefault(); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-          var noteInput = document.querySelector('#leadCaptureForm [name="note"]');
-          if (noteInput) {
-            var cur = String(noteInput.value || '').replace(/^Quan tâm gói:[^\n]*(\n|$)/, '').trim();
-            noteInput.value = 'Quan tâm gói: ' + selectedPackage + (cur ? '\n' + cur : '');
-          }
-          var nameInput = document.querySelector('#leadCaptureForm [name="fullName"]');
-          if (nameInput) setTimeout(function () { nameInput.focus(); }, 300);
+        // 2b. Thanh kéo Before-After
+        root.querySelectorAll('[data-p2s-ba-slider]').forEach(function (slider) {
+          if (slider.getAttribute('data-p2s-bound') === '1') return;
+          slider.setAttribute('data-p2s-bound', '1');
+          var box = slider.closest('[data-p2s-ba-box]');
+          if (!box) return;
+          var syncBa = function () { box.style.setProperty('--ba-pos', slider.value + '%'); };
+          slider.addEventListener('input', syncBa);
+          slider.addEventListener('change', syncBa);
         });
-      });
 
-      var form = document.getElementById('leadCaptureForm');
-      var successMsg = document.getElementById('successMsg');
-      var submitBtn = document.getElementById('submitBtn');
-      var errorEl = document.getElementById('formError');
-
-      function showError(msg) { if (errorEl) { errorEl.textContent = msg; errorEl.classList.remove('hidden'); } }
-
-      if (form) {
-        form.addEventListener('submit', function (e) {
-          e.preventDefault();
-          if (errorEl) errorEl.classList.add('hidden');
-          var fd = new FormData(form);
-          var fullName = String(fd.get('fullName') || '').trim();
-          var phone = String(fd.get('phone') || '').replace(/[\s.\-]/g, '');
-          var consentEl = document.getElementById('consentCheck');
-          if (fullName.length < 2) return showError('Vui lòng nhập họ và tên.');
-          if (!/^(\+84|0)\d{9,10}$/.test(phone)) return showError('Số điện thoại chưa đúng (VD: 0988123456).');
-          if (consentEl && !consentEl.checked) return showError('Vui lòng đồng ý với Chính sách bảo mật dữ liệu cá nhân.');
-
-          var leadEventId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-          function done() {
-            form.classList.add('hidden');
-            if (successMsg) successMsg.classList.remove('hidden');
-            if (!inStudio && typeof window.__p2sTrackLead === 'function') {
-              window.__p2sTrackLead({ content_name: selectedPackage || BRAND, event_id: leadEventId });
+        // 3. Chọn gói từ Bảng giá -> cuộn xuống Form & điền sẵn
+        root.querySelectorAll('[data-p2s-select-package]').forEach(function (btn) {
+          if (btn.getAttribute('data-p2s-bound') === '1') return;
+          btn.setAttribute('data-p2s-bound', '1');
+          btn.addEventListener('click', function (e) {
+            if (document.body.classList.contains('edit-mode-active')) return;
+            var pkg = btn.getAttribute('data-p2s-select-package') || '';
+            if (!pkg) return;
+            selectedPackage = pkg.slice(0, 100);
+            var sec = document.getElementById('orderSection');
+            if (sec) { e.preventDefault(); sec.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+            var noteInput = document.querySelector('#leadCaptureForm [name="note"]');
+            if (noteInput) {
+              var cur = String(noteInput.value || '').replace(/^Quan tâm gói:[^\n]*(\n|$)/, '').trim();
+              noteInput.value = 'Quan tâm gói: ' + selectedPackage + (cur ? '\n' + cur : '');
             }
-          }
-          if (fd.get('website')) return done();
-
-          var leadAttr = Object.assign(
-            {},
-            attribution,
-            selectedPackage ? { selectedPackage: selectedPackage } : {},
-            window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {}
-          );
-          var lead = {
-            fullName: fullName,
-            phone: phone,
-            email: String(fd.get('email') || '').trim(),
-            note: String(fd.get('note') || '').trim(),
-            eventId: leadEventId,
-            sourceUrl: window.location.href,
-            brandName: BRAND,
-            consentAt: new Date().toISOString(),
-            attribution: Object.keys(leadAttr).length ? leadAttr : undefined
-          };
-          if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Đang gửi...';
-          }
-
-          if (inStudio) {
-            window.parent.postMessage({ type: 'PROMPTTOSITE_LEAD_SUBMITTED', payload: lead }, '*');
-            return done();
-          }
-          fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) })
-            .then(function (r) { if (!r.ok) throw new Error('bad'); done(); })
-            .catch(function () {
-              if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = 'Gửi Yêu Cầu Tư Vấn';
-              }
-              showError('Chưa gửi được, vui lòng thử lại hoặc gọi hotline.');
-            });
+            var nameInput = document.querySelector('#leadCaptureForm [name="fullName"]');
+            if (nameInput) setTimeout(function () { nameInput.focus(); }, 300);
+          });
         });
+
+        // 4. Form thu thập khách hàng (gắn lại tự động sau mỗi lần thay DOM khối CTA)
+        var form = root.querySelector ? root.querySelector('#leadCaptureForm') : null;
+        if (form && form.getAttribute('data-p2s-bound') !== '1') {
+          form.setAttribute('data-p2s-bound', '1');
+          form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var successMsg = document.getElementById('successMsg');
+            var submitBtn = document.getElementById('submitBtn');
+            var errorEl = document.getElementById('formError');
+            function showError(msg) { if (errorEl) { errorEl.textContent = msg; errorEl.classList.remove('hidden'); } }
+            if (errorEl) errorEl.classList.add('hidden');
+            var fd = new FormData(form);
+            var fullName = String(fd.get('fullName') || '').trim();
+            var phone = String(fd.get('phone') || '').replace(/[\s.\-]/g, '');
+            var consentEl = document.getElementById('consentCheck');
+            if (fullName.length < 2) return showError('Vui lòng nhập họ và tên.');
+            if (!/^(\+84|0)\d{9,10}$/.test(phone)) return showError('Số điện thoại chưa đúng (VD: 0988123456).');
+            if (consentEl && !consentEl.checked) return showError('Vui lòng đồng ý với Chính sách bảo mật dữ liệu cá nhân.');
+
+            var leadEventId = 'lead_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            function done() {
+              form.classList.add('hidden');
+              if (successMsg) successMsg.classList.remove('hidden');
+              if (!inStudio && typeof window.__p2sTrackLead === 'function') {
+                window.__p2sTrackLead({ content_name: selectedPackage || BRAND, event_id: leadEventId });
+              }
+            }
+            if (fd.get('website')) return done();
+
+            var leadAttr = Object.assign(
+              {},
+              attribution,
+              selectedPackage ? { selectedPackage: selectedPackage } : {},
+              window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {}
+            );
+            var lead = {
+              fullName: fullName,
+              phone: phone,
+              email: String(fd.get('email') || '').trim(),
+              note: String(fd.get('note') || '').trim(),
+              eventId: leadEventId,
+              sourceUrl: window.location.href,
+              brandName: BRAND,
+              consentAt: new Date().toISOString(),
+              attribution: Object.keys(leadAttr).length ? leadAttr : undefined
+            };
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Đang gửi...';
+            }
+
+            if (inStudio) {
+              window.parent.postMessage({ type: 'PROMPTTOSITE_LEAD_SUBMITTED', payload: lead }, '*');
+              return done();
+            }
+            fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) })
+              .then(function (r) { if (!r.ok) throw new Error('bad'); done(); })
+              .catch(function () {
+                if (submitBtn) {
+                  submitBtn.disabled = false;
+                  submitBtn.textContent = 'Gửi Yêu Cầu Tư Vấn';
+                }
+                showError('Chưa gửi được, vui lòng thử lại hoặc gọi hotline.');
+              });
+          });
+        }
       }
 
       // 5. Popup uu dai & Social Proof Toast (chi chay khi mo trang that)
@@ -498,7 +515,7 @@
             aiBtn.type = 'button';
             aiBtn.className = 'p2s-block-ai-btn';
             aiBtn.setAttribute('contenteditable', 'false');
-            aiBtn.textContent = '✨ Sửa bằng AI';
+            aiBtn.textContent = 'Sửa bằng AI';
             aiBtn.addEventListener('click', function (e) {
               e.preventDefault();
               e.stopPropagation();
@@ -530,6 +547,8 @@
             }, '*');
           });
         });
+
+        bindInteractiveParts(root);
       }
 
       function setOverlay(sec, mode, label) {
@@ -562,101 +581,108 @@
       }
       bindInteractiveTree(document);
 
-      window.addEventListener('message', function (event) {
-        if (event.source !== window.parent || !event.data) return;
-        var d = event.data;
+      if (inStudio) {
+        window.addEventListener('message', function (event) {
+          if (event.source !== window.parent || !event.data) return;
+          var d = event.data;
 
-        if (d.type === 'PROMPTTOSITE_TOGGLE_EDIT_MODE') {
-          var active = !!d.active;
-          document.body.classList.toggle('edit-mode-active', active);
-          document.querySelectorAll('.editable-text').forEach(function (el) {
-            el.setAttribute('contenteditable', active ? 'true' : 'false');
-          });
-        }
-        if (d.type === 'PROMPTTOSITE_SET_PALETTE') {
-          if (/^#[0-9a-fA-F]{6}$/.test(d.primary)) document.documentElement.style.setProperty('--primary-color', d.primary);
-          if (/^#[0-9a-fA-F]{6}$/.test(d.accent)) document.documentElement.style.setProperty('--accent-color', d.accent);
-        }
-        if (d.type === 'PROMPTTOSITE_SET_FONT') {
-          if (typeof d.googleHref === 'string' && /^https:\/\/fonts\.googleapis\.com\//i.test(d.googleHref)) {
-            var fontLink = document.getElementById('p2sGoogleFontLink');
-            if (fontLink) fontLink.setAttribute('href', d.googleHref);
+          if (d.type === 'PROMPTTOSITE_TOGGLE_EDIT_MODE') {
+            var active = !!d.active;
+            document.body.classList.toggle('edit-mode-active', active);
+            document.querySelectorAll('.editable-text').forEach(function (el) {
+              el.setAttribute('contenteditable', active ? 'true' : 'false');
+            });
           }
-          if (typeof d.fontCss === 'string' && d.fontCss) {
-            document.documentElement.style.setProperty('--font-body', d.fontCss);
+          if (d.type === 'PROMPTTOSITE_SET_PALETTE') {
+            if (/^#[0-9a-fA-F]{6}$/.test(d.primary)) document.documentElement.style.setProperty('--primary-color', d.primary);
+            if (/^#[0-9a-fA-F]{6}$/.test(d.accent)) document.documentElement.style.setProperty('--accent-color', d.accent);
           }
-        }
-        if (d.type === 'PROMPTTOSITE_SET_IMAGE') {
-          var sel = d.blockId && d.field
-            ? '[data-block-id="' + d.blockId + '"][data-image-field="' + d.field + '"]'
-            : '#heroImgEl';
-          var imgEl = document.querySelector(sel) || document.getElementById('heroImgEl');
-          if (imgEl && typeof d.url === 'string' && d.url) {
-            imgEl.setAttribute('src', d.url);
-            imgEl.style.display = 'block';
-          }
-        }
-        if (d.type === 'PROMPTTOSITE_SET_STAGE_SKELETONS') {
-          var skelIds = Array.isArray(d.skeletonBlockIds) ? d.skeletonBlockIds : [];
-          var activeIds = Array.isArray(d.activeBlockIds) ? d.activeBlockIds : [];
-          var activeLabel = typeof d.label === 'string' ? d.label : 'AI đang thiết kế khối này...';
-          skelIds.forEach(function (id) {
-            var sec = document.querySelector('[data-p2s-block="' + id + '"]');
-            setOverlay(sec, 'skeleton', '');
-          });
-          activeIds.forEach(function (id) {
-            var sec = document.querySelector('[data-p2s-block="' + id + '"]');
-            setOverlay(sec, 'busy', activeLabel);
-          });
-        }
-        if (d.type === 'PROMPTTOSITE_CLEAR_SKELETONS') {
-          document.querySelectorAll('[data-p2s-block]').forEach(function (sec) {
-            setOverlay(sec, '', '');
-          });
-        }
-        if (d.type === 'PROMPTTOSITE_SET_BLOCK_BUSY') {
-          if (!d.blockId) {
-            document.querySelectorAll('[data-p2s-block]').forEach(function (sec) { setOverlay(sec, '', ''); });
-          } else {
-            var target = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
-            setOverlay(target, d.busy ? 'busy' : '', d.label || 'AI đang chỉnh sửa khối này...');
-            if (d.busy && target && d.scrollIntoView) {
-              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (d.type === 'PROMPTTOSITE_SET_FONT') {
+            if (typeof d.googleHref === 'string' && /^https:\/\/fonts\.googleapis\.com\//i.test(d.googleHref)) {
+              var fontLink = document.getElementById('p2sGoogleFontLink');
+              if (fontLink) fontLink.setAttribute('href', d.googleHref);
+            }
+            if (typeof d.fontCss === 'string' && d.fontCss) {
+              document.documentElement.style.setProperty('--font-body', d.fontCss);
             }
           }
-        }
-        if (d.type === 'PROMPTTOSITE_SELECT_BLOCK') {
-          document.querySelectorAll('[data-p2s-block].p2s-block-selected').forEach(function (x) { x.classList.remove('p2s-block-selected'); });
-          if (d.blockId) {
-            var selSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
-            if (selSec) {
-              selSec.classList.add('p2s-block-selected');
-              if (d.scrollIntoView) selSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (d.type === 'PROMPTTOSITE_SET_IMAGE') {
+            var validBid = typeof d.blockId === 'string' && SAFE_BLOCK_ID_RE.test(d.blockId);
+            var validField = typeof d.field === 'string' && SAFE_BLOCK_ID_RE.test(d.field);
+            var sel = validBid && validField
+              ? '[data-block-id="' + d.blockId + '"][data-image-field="' + d.field + '"]'
+              : '#heroImgEl';
+            var imgEl = document.querySelector(sel) || document.getElementById('heroImgEl');
+            if (imgEl && typeof d.url === 'string' && SAFE_IMG_URL_RE.test(d.url.trim())) {
+              imgEl.setAttribute('src', d.url.trim());
+              imgEl.style.display = 'block';
             }
           }
-        }
-        if (d.type === 'PROMPTTOSITE_PATCH_BLOCK_DOM') {
-          if (typeof d.blockId === 'string' && typeof d.html === 'string' && d.html.trim()) {
-            var oldSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
-            if (oldSec && oldSec.parentNode) {
-              var wasSelected = oldSec.classList.contains('p2s-block-selected');
-              var wrapper = document.createElement('div');
-              wrapper.innerHTML = d.html.trim();
-              var nextSec = wrapper.firstElementChild;
-              if (nextSec) {
-                oldSec.parentNode.replaceChild(nextSec, oldSec);
-                bindInteractiveTree(nextSec);
-                if (wasSelected) nextSec.classList.add('p2s-block-selected');
-                nextSec.classList.add('p2s-block-updated');
-                setTimeout(function () { nextSec.classList.remove('p2s-block-updated'); }, 1500);
-                if (d.scrollIntoView) {
-                  nextSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (d.type === 'PROMPTTOSITE_SET_STAGE_SKELETONS') {
+            var skelIds = Array.isArray(d.skeletonBlockIds) ? d.skeletonBlockIds : [];
+            var activeIds = Array.isArray(d.activeBlockIds) ? d.activeBlockIds : [];
+            var activeLabel = typeof d.label === 'string' ? d.label : 'AI đang thiết kế khối này...';
+            skelIds.forEach(function (id) {
+              if (typeof id !== 'string' || !SAFE_BLOCK_ID_RE.test(id)) return;
+              var sec = document.querySelector('[data-p2s-block="' + id + '"]');
+              setOverlay(sec, 'skeleton', '');
+            });
+            activeIds.forEach(function (id) {
+              if (typeof id !== 'string' || !SAFE_BLOCK_ID_RE.test(id)) return;
+              var sec = document.querySelector('[data-p2s-block="' + id + '"]');
+              setOverlay(sec, 'busy', activeLabel);
+            });
+          }
+          if (d.type === 'PROMPTTOSITE_CLEAR_SKELETONS') {
+            document.querySelectorAll('[data-p2s-block]').forEach(function (sec) {
+              setOverlay(sec, '', '');
+            });
+          }
+          if (d.type === 'PROMPTTOSITE_SET_BLOCK_BUSY') {
+            if (!d.blockId) {
+              document.querySelectorAll('[data-p2s-block]').forEach(function (sec) { setOverlay(sec, '', ''); });
+            } else if (typeof d.blockId === 'string' && SAFE_BLOCK_ID_RE.test(d.blockId)) {
+              var target = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+              setOverlay(target, d.busy ? 'busy' : '', d.label || 'AI đang chỉnh sửa khối này...');
+              if (d.busy && target && d.scrollIntoView) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          if (d.type === 'PROMPTTOSITE_SELECT_BLOCK') {
+            document.querySelectorAll('[data-p2s-block].p2s-block-selected').forEach(function (x) { x.classList.remove('p2s-block-selected'); });
+            if (typeof d.blockId === 'string' && SAFE_BLOCK_ID_RE.test(d.blockId)) {
+              var selSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+              if (selSec) {
+                selSec.classList.add('p2s-block-selected');
+                if (d.scrollIntoView) selSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              }
+            }
+          }
+          if (d.type === 'PROMPTTOSITE_PATCH_BLOCK_DOM') {
+            if (typeof d.blockId === 'string' && SAFE_BLOCK_ID_RE.test(d.blockId) && typeof d.html === 'string' && d.html.trim()) {
+              var oldSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+              if (oldSec && oldSec.parentNode) {
+                var wasSelected = oldSec.classList.contains('p2s-block-selected');
+                var wrapper = document.createElement('div');
+                wrapper.innerHTML = d.html.trim();
+                var nextSec = wrapper.firstElementChild;
+                if (nextSec && nextSec.getAttribute('data-p2s-block') === d.blockId) {
+                  oldSec.parentNode.replaceChild(nextSec, oldSec);
+                  bindInteractiveTree(nextSec);
+                  if (wasSelected) nextSec.classList.add('p2s-block-selected');
+                  nextSec.classList.add('p2s-block-updated');
+                  setTimeout(function () { nextSec.classList.remove('p2s-block-updated'); }, 1500);
+                  if (d.scrollIntoView) {
+                    nextSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                  }
                 }
               }
             }
           }
-        }
-      });
+        });
+        window.parent.postMessage({ type: 'PROMPTTOSITE_IFRAME_READY' }, '*');
+      }
     })();
   </script>
   {{{runtime.pixelSnippet}}}
