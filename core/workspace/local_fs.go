@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/prompttosite/harness/internal/renderer"
+	"github.com/prompttosite/harness/core/renderer"
 )
 
 var (

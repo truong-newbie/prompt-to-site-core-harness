@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/prompttosite/harness/internal/httpapi"
+	"github.com/prompttosite/harness/core/httpapi"
 )
 
 func TestHandlerHealthAndHMAC(t *testing.T) {

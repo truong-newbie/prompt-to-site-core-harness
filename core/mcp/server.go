@@ -13,8 +13,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/prompttosite/harness/internal/storage"
-	"github.com/prompttosite/harness/internal/workspace"
+	"github.com/prompttosite/harness/core/storage"
+	"github.com/prompttosite/harness/core/workspace"
 )
 
 const ProtocolVersion = "2024-11-05"

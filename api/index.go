@@ -6,7 +6,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/prompttosite/harness/internal/httpapi"
+	"github.com/prompttosite/harness/core/httpapi"
 )
 
 var (

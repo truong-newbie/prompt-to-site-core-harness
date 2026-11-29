@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/prompttosite/harness/internal/httpapi"
-	"github.com/prompttosite/harness/internal/mcp"
-	"github.com/prompttosite/harness/internal/storage"
-	"github.com/prompttosite/harness/internal/workspace"
+	"github.com/prompttosite/harness/core/httpapi"
+	"github.com/prompttosite/harness/core/mcp"
+	"github.com/prompttosite/harness/core/storage"
+	"github.com/prompttosite/harness/core/workspace"
 )
 
 func env(key, fallback string) string {

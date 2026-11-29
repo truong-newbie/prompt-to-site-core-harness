@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/prompttosite/harness/internal/guardrails"
+	"github.com/prompttosite/harness/core/guardrails"
 )
 
 func TestGenerateAIDA_OfflineAndGuardrails(t *testing.T) {

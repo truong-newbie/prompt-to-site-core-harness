@@ -9,12 +9,12 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/prompttosite/harness/internal/guardrails"
-	"github.com/prompttosite/harness/internal/llm"
-	"github.com/prompttosite/harness/internal/renderer"
-	"github.com/prompttosite/harness/internal/skills"
-	"github.com/prompttosite/harness/internal/storage"
-	"github.com/prompttosite/harness/internal/workspace"
+	"github.com/prompttosite/harness/core/guardrails"
+	"github.com/prompttosite/harness/core/llm"
+	"github.com/prompttosite/harness/core/renderer"
+	"github.com/prompttosite/harness/core/skills"
+	"github.com/prompttosite/harness/core/storage"
+	"github.com/prompttosite/harness/core/workspace"
 )
 
 type Server struct {

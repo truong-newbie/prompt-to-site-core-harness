@@ -2,7 +2,7 @@ FROM golang:1.23-alpine AS builder
 WORKDIR /app
 COPY go.mod ./
 COPY cmd ./cmd
-COPY internal ./internal
+COPY core ./core
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /harness ./cmd/harness
 
 FROM gcr.io/distroless/static-debian12:nonroot

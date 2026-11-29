@@ -8,9 +8,9 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/prompttosite/harness/internal/guardrails"
-	"github.com/prompttosite/harness/internal/llm"
-	"github.com/prompttosite/harness/internal/renderer"
+	"github.com/prompttosite/harness/core/guardrails"
+	"github.com/prompttosite/harness/core/llm"
+	"github.com/prompttosite/harness/core/renderer"
 )
 
 //go:embed prompts/cro_aida.txt
