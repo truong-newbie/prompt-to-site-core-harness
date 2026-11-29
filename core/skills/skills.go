@@ -103,6 +103,7 @@ var (
 var quickActionDirectives = map[string]string{
 	"shorter":    "Rút gọn toàn bộ câu chữ của khối này xuống ngắn hơn khoảng 30%, súc tích, dễ đọc lướt trên di động nhưng giữ nguyên lợi ích cốt lõi.",
 	"persuasive": "Viết lại nội dung khối này theo phong cách thuyết phục CRO: nhấn mạnh kết quả đo lường được, lý do khách hàng nên tin tưởng và xóa bỏ rào cản do dự.",
+	"metrics":    "Bổ sung số liệu cụ thể, định lượng rõ ràng (phần trăm cải thiện, thời gian cam kết, số lượng khách hàng tin dùng) vào nội dung khối này để tăng độ tin cậy.",
 	"urgent":     "Tăng cường tính cấp bách và hiệu ứng FOMO hợp lý (suất ưu đãi giới hạn hôm nay, giữ chỗ sớm để nhận quà tặng) nhưng vẫn giữ giọng chuyên nghiệp.",
 	"luxury":     "Nâng cấp giọng văn sang trọng, tinh tế, đẳng cấp thương hiệu cao cấp (tập trung chất lượng vượt trội, sự khác biệt tinh tuyển, không giảm giá rẻ tiền).",
 }
@@ -652,6 +653,246 @@ func GenerateAIDA(ctx context.Context, in GenerateInput) (GenerateOutput, error)
 	}, nil
 }
 
+type GenerateStageInput struct {
+	Stage      string                    `json:"stage"` // "blueprint" | "body" | "conversion"
+	Prompt     string                    `json:"prompt"`
+	Industry   string                    `json:"industry"`
+	Provider   string                    `json:"provider"`
+	UserAPIKey string                    `json:"userApiKey"`
+	BrandHint  string                    `json:"brandHint"`
+	Image      *llm.ImageData            `json:"imageData"`
+	BlockDoc   *renderer.BlockDocumentV2 `json:"blockDoc,omitempty"`
+}
+
+type GenerateStageOutput struct {
+	Stage           string                   `json:"stage"`
+	Industry        string                   `json:"industry"`
+	BlockDoc        renderer.BlockDocumentV2 `json:"blockDoc"`
+	UpdatedBlockIDs []string                 `json:"updatedBlockIds"`
+	BlocksHTML      map[string]string        `json:"blocksHtml"`
+	ShellHTML       string                   `json:"shellHtml,omitempty"`
+	ProviderUsed    string                   `json:"providerUsed"`
+	Notice          string                   `json:"notice,omitempty"`
+}
+
+func renderBlocksMap(doc renderer.BlockDocumentV2, ids []string) map[string]string {
+	wanted := make(map[string]bool, len(ids))
+	for _, id := range ids {
+		wanted[id] = true
+	}
+	out := make(map[string]string, len(ids))
+	opts := renderer.RenderOptions{DisablePixels: true}
+	for _, b := range doc.Blocks {
+		if wanted[b.ID] {
+			out[b.ID] = renderer.RenderSingleBlockHTML(b, doc, opts)
+		}
+	}
+	return out
+}
+
+func findBlockIdx(doc *renderer.BlockDocumentV2, id string) int {
+	for i := range doc.Blocks {
+		if doc.Blocks[i].ID == id {
+			return i
+		}
+	}
+	return -1
+}
+
+// GenerateStage thực thi tạo Landing Page theo 3 giai đoạn nối tiếp (blueprint -> body -> conversion)
+// để Studio đổ từng nhóm khối trực tiếp lên Canvas qua postMessage mà không reload iframe.
+func GenerateStage(ctx context.Context, in GenerateStageInput) (GenerateStageOutput, error) {
+	if err := guardrails.ValidateUserPrompt(in.Prompt); err != nil {
+		return GenerateStageOutput{}, err
+	}
+	stage := strings.ToLower(strings.TrimSpace(in.Stage))
+	if stage == "" {
+		stage = "blueprint"
+	}
+	if stage != "blueprint" && stage != "body" && stage != "conversion" {
+		return GenerateStageOutput{}, fmt.Errorf("giai đoạn không hợp lệ: %s", in.Stage)
+	}
+
+	ind := strings.TrimSpace(in.Industry)
+	if ind == "" {
+		ind = DetectIndustry(in.Prompt)
+	}
+	fallback := presetForIndustry(ind)
+	if m := discountRe.FindString(in.Prompt); m != "" {
+		fallback.DiscountText = fmt.Sprintf("Ưu đãi đặc biệt: %s cho khách hàng đăng ký hôm nay", strings.TrimSpace(m))
+	}
+	if m := phoneRe.FindString(in.Prompt); m != "" {
+		fallback.Hotline = m
+	}
+	if strings.TrimSpace(in.BrandHint) != "" {
+		fallback.BrandName = strings.TrimSpace(in.BrandHint)
+	}
+
+	playbook := industryPlaybookFor(ind)
+
+	switch stage {
+	case "blueprint":
+		stagePrompt := "Bạn là chuyên gia CRO Landing Page Việt Nam. Chỉ trả về DUY NHẤT 1 JSON object chứa thông tin định vị thương hiệu & Hero: brandName, tagline, headline, subheadline, discountText, primaryColorHex, accentColorHex, hotline, heroVariant (split-image|centered-banner|dark-spotlight|editorial-luxury|video-lead), featuresVariant (three-col-cards|alternating-rows|icon-list|bento-grid), pricingVariant (three-tier-cards|comparison-highlight|featured-ribbon), testimonialsVariant (two-col-quotes|compact-stars-grid|metric-cards), ctaVariant (lead-form-centered|lead-form-split|urgency-banner). Không giải thích, không markdown.\n" + playbook
+		res, err := llm.GenerateJSON(ctx, llm.Request{
+			SystemPrompt: stagePrompt,
+			UserPrompt:   in.Prompt,
+			Image:        in.Image,
+			Provider:     in.Provider,
+			UserAPIKey:   in.UserAPIKey,
+		})
+		cfg := fallback
+		providerUsed := "smart-template-engine"
+		notice := ""
+		if err == nil {
+			if leakErr := guardrails.CheckNoPromptLeak(res.RawJSON); leakErr != nil {
+				return GenerateStageOutput{}, leakErr
+			}
+			if obj, parseErr := llm.ExtractJSONObject(res.RawJSON); parseErr == nil {
+				cfg = NormalizeConfig(obj, fallback)
+				providerUsed = res.ProviderUsed
+			} else {
+				notice = "Phản hồi AI chưa chuẩn JSON, đã dùng Smart Engine."
+			}
+		} else {
+			notice = "Đã tạo khung bằng Smart Engine."
+		}
+
+		doc := MigrateConfigV1ToV2(cfg, ind)
+		updatedIDs := []string{"blk_navbar", "blk_hero"}
+		shellHTML := renderer.RenderBlockDocumentHTML(doc, renderer.RenderOptions{DisablePixels: true})
+		return GenerateStageOutput{
+			Stage:           "blueprint",
+			Industry:        ind,
+			BlockDoc:        doc,
+			UpdatedBlockIDs: updatedIDs,
+			BlocksHTML:      renderBlocksMap(doc, updatedIDs),
+			ShellHTML:       shellHTML,
+			ProviderUsed:    providerUsed,
+			Notice:          notice,
+		}, nil
+
+	case "body":
+		var doc renderer.BlockDocumentV2
+		if in.BlockDoc != nil && len(in.BlockDoc.Blocks) > 0 {
+			doc = *in.BlockDoc
+		} else {
+			doc = MigrateConfigV1ToV2(fallback, ind)
+		}
+		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"socialProof\": [{\"value\": \"...\", \"label\": \"...\"} (4 mục)], \"featuresHeading\": \"...\", \"features\": [{\"title\": \"...\", \"desc\": \"...\", \"icon\": \"emoji\"} (3 mục)]}. Không giải thích, không markdown.\n%s", doc.Theme.BrandName, playbook)
+		res, err := llm.GenerateJSON(ctx, llm.Request{
+			SystemPrompt: stagePrompt,
+			UserPrompt:   in.Prompt,
+			Provider:     in.Provider,
+			UserAPIKey:   in.UserAPIKey,
+		})
+		providerUsed := "smart-template-engine"
+		if err == nil {
+			if leakErr := guardrails.CheckNoPromptLeak(res.RawJSON); leakErr != nil {
+				return GenerateStageOutput{}, leakErr
+			}
+			if obj, parseErr := llm.ExtractJSONObject(res.RawJSON); parseErr == nil {
+				if sp, ok := obj["socialProof"].([]any); ok && len(sp) > 0 {
+					if idx := findBlockIdx(&doc, "blk_social"); idx >= 0 {
+						if doc.Blocks[idx].Props == nil {
+							doc.Blocks[idx].Props = map[string]any{}
+						}
+						doc.Blocks[idx].Props["items"] = sp
+					}
+				}
+				if feats, ok := obj["features"].([]any); ok && len(feats) > 0 {
+					if idx := findBlockIdx(&doc, "blk_features"); idx >= 0 {
+						if doc.Blocks[idx].Props == nil {
+							doc.Blocks[idx].Props = map[string]any{}
+						}
+						doc.Blocks[idx].Props["items"] = feats
+						if h, ok := obj["featuresHeading"].(string); ok && strings.TrimSpace(h) != "" {
+							doc.Blocks[idx].Props["heading"] = strings.TrimSpace(h)
+						}
+					}
+				}
+				providerUsed = res.ProviderUsed
+			}
+		}
+		updatedIDs := []string{"blk_social", "blk_features"}
+		return GenerateStageOutput{
+			Stage:           "body",
+			Industry:        ind,
+			BlockDoc:        doc,
+			UpdatedBlockIDs: updatedIDs,
+			BlocksHTML:      renderBlocksMap(doc, updatedIDs),
+			ProviderUsed:    providerUsed,
+		}, nil
+
+	default: // "conversion"
+		var doc renderer.BlockDocumentV2
+		if in.BlockDoc != nil && len(in.BlockDoc.Blocks) > 0 {
+			doc = *in.BlockDoc
+		} else {
+			doc = MigrateConfigV1ToV2(fallback, ind)
+		}
+		stagePrompt := fmt.Sprintf("Bạn là chuyên gia CRO Landing Page Việt Nam cho thương hiệu \"%s\". Chỉ trả về DUY NHẤT 1 JSON object gồm: {\"pricing\": [{\"name\": \"...\", \"price\": \"...\", \"originalPrice\": \"...\", \"desc\": \"...\", \"badge\": \"...\"} (3 gói)], \"testimonials\": [{\"name\": \"...\", \"role\": \"...\", \"comment\": \"...\", \"rating\": 5} (2-3 đánh giá)], \"faq\": [{\"question\": \"...\", \"answer\": \"...\"} (2-3 câu)], \"ctaHeading\": \"...\", \"ctaSubheading\": \"...\"}. Không giải thích, không markdown.\n%s", doc.Theme.BrandName, playbook)
+		res, err := llm.GenerateJSON(ctx, llm.Request{
+			SystemPrompt: stagePrompt,
+			UserPrompt:   in.Prompt,
+			Provider:     in.Provider,
+			UserAPIKey:   in.UserAPIKey,
+		})
+		providerUsed := "smart-template-engine"
+		if err == nil {
+			if leakErr := guardrails.CheckNoPromptLeak(res.RawJSON); leakErr != nil {
+				return GenerateStageOutput{}, leakErr
+			}
+			if obj, parseErr := llm.ExtractJSONObject(res.RawJSON); parseErr == nil {
+				if pricing, ok := obj["pricing"].([]any); ok && len(pricing) > 0 {
+					if idx := findBlockIdx(&doc, "blk_pricing"); idx >= 0 {
+						if doc.Blocks[idx].Props == nil {
+							doc.Blocks[idx].Props = map[string]any{}
+						}
+						doc.Blocks[idx].Props["items"] = pricing
+					}
+				}
+				if testis, ok := obj["testimonials"].([]any); ok && len(testis) > 0 {
+					if idx := findBlockIdx(&doc, "blk_testimonials"); idx >= 0 {
+						if doc.Blocks[idx].Props == nil {
+							doc.Blocks[idx].Props = map[string]any{}
+						}
+						doc.Blocks[idx].Props["items"] = testis
+					}
+				}
+				if faqs, ok := obj["faq"].([]any); ok && len(faqs) > 0 {
+					if idx := findBlockIdx(&doc, "blk_faq"); idx >= 0 {
+						if doc.Blocks[idx].Props == nil {
+							doc.Blocks[idx].Props = map[string]any{}
+						}
+						doc.Blocks[idx].Props["items"] = faqs
+					}
+				}
+				if idx := findBlockIdx(&doc, "blk_cta"); idx >= 0 {
+					if doc.Blocks[idx].Props == nil {
+						doc.Blocks[idx].Props = map[string]any{}
+					}
+					if h, ok := obj["ctaHeading"].(string); ok && strings.TrimSpace(h) != "" {
+						doc.Blocks[idx].Props["heading"] = strings.TrimSpace(h)
+					}
+					if sh, ok := obj["ctaSubheading"].(string); ok && strings.TrimSpace(sh) != "" {
+						doc.Blocks[idx].Props["subheading"] = strings.TrimSpace(sh)
+					}
+				}
+				providerUsed = res.ProviderUsed
+			}
+		}
+		updatedIDs := []string{"blk_pricing", "blk_testimonials", "blk_faq", "blk_cta", "blk_footer"}
+		return GenerateStageOutput{
+			Stage:           "conversion",
+			Industry:        ind,
+			BlockDoc:        doc,
+			UpdatedBlockIDs: updatedIDs,
+			BlocksHTML:      renderBlocksMap(doc, updatedIDs),
+			ProviderUsed:    providerUsed,
+		}, nil
+	}
+}
+
 type PatchBlockInput struct {
 	BlockDoc    renderer.BlockDocumentV2 `json:"blockDoc"`
 	BlockID     string                   `json:"blockId"`
@@ -717,19 +958,71 @@ func PatchBlock(ctx context.Context, in PatchBlockInput) (renderer.BlockDocument
 			}
 			providerUsed = res.ProviderUsed
 		}
-	} else if qa := strings.ToLower(strings.TrimSpace(in.QuickAction)); qa != "" {
-		// Offline fallback polish cho QuickAction khi chưa có LLM key
+	} else {
+		// Offline fallback polish khi chưa có LLM key để người dùng vẫn thấy thay đổi ngay trên Canvas
 		if doc.Blocks[targetIdx].Props == nil {
 			doc.Blocks[targetIdx].Props = map[string]any{}
 		}
-		if doc.Blocks[targetIdx].Type == "hero" {
-			switch qa {
-			case "urgent":
-				doc.Blocks[targetIdx].Props["badge"] = "Ưu đãi giới hạn — Chỉ áp dụng trong hôm nay"
-			case "luxury":
-				doc.Blocks[targetIdx].Props["badge"] = "Tiêu chuẩn tuyển chọn cao cấp"
-			case "persuasive":
-				doc.Blocks[targetIdx].Props["trustNote"] = "Hơn 98% khách hàng hài lòng & giới thiệu bạn bè"
+		qa := strings.ToLower(strings.TrimSpace(in.QuickAction))
+		props := doc.Blocks[targetIdx].Props
+		trimStr := func(k string, maxLen int) {
+			if s, ok := props[k].(string); ok {
+				r := []rune(strings.TrimSpace(s))
+				if len(r) > maxLen {
+					props[k] = strings.TrimSpace(string(r[:maxLen])) + "…"
+				}
+			}
+		}
+		switch qa {
+		case "shorter":
+			trimStr("headline", 54)
+			trimStr("subheadline", 96)
+			trimStr("heading", 48)
+			trimStr("subheading", 84)
+		case "urgent":
+			if doc.Blocks[targetIdx].Type == "hero" {
+				props["badge"] = "Ưu đãi giới hạn — Chỉ áp dụng trong hôm nay"
+			} else {
+				props["eyebrow"] = "Suất ưu đãi giới hạn hôm nay"
+			}
+			if _, ok := props["discountText"]; ok {
+				props["discountText"] = "Chỉ còn 12 suất ưu đãi trong hôm nay — Đăng ký giữ chỗ ngay"
+			}
+		case "luxury":
+			if doc.Blocks[targetIdx].Type == "hero" {
+				props["badge"] = "Tiêu chuẩn tuyển chọn cao cấp"
+			} else {
+				props["eyebrow"] = "Chuẩn Mực Tinh Tuyển"
+			}
+		case "metrics":
+			if doc.Blocks[targetIdx].Type == "hero" {
+				props["trustNote"] = "Hơn 12.000+ khách hàng tin chọn • 98,6% hài lòng • Hỗ trợ trong 10 phút"
+			} else if _, ok := props["subheading"]; ok {
+				props["subheading"] = "Được 12.000+ khách hàng kiểm chứng với tỷ lệ hài lòng 98,6% và cam kết minh bạch 100%."
+			} else {
+				props["eyebrow"] = "98,6% Khách Hàng Hài Lòng • 12.000+ Lượt Sử Dụng"
+			}
+		case "persuasive":
+			if doc.Blocks[targetIdx].Type == "hero" {
+				props["trustNote"] = "Hơn 98% khách hàng hài lòng & giới thiệu bạn bè — Cam kết hoàn tiền 100%"
+			} else {
+				props["eyebrow"] = "Cam Kết Hiệu Quả Thực Tế"
+			}
+		default:
+			// Custom prompt fallback: phản ánh tinh gọn yêu cầu người dùng vào phụ đề/nhãn khối
+			clean := strings.TrimSpace(in.Prompt)
+			if clean != "" {
+				r := []rune(clean)
+				if len(r) > 72 {
+					clean = string(r[:72]) + "…"
+				}
+				if doc.Blocks[targetIdx].Type == "hero" {
+					props["badge"] = clean
+				} else if _, ok := props["subheading"]; ok {
+					props["subheading"] = clean
+				} else {
+					props["eyebrow"] = clean
+				}
 			}
 		}
 	}

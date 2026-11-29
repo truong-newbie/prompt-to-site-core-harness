@@ -70,3 +70,72 @@ func TestGenerateAIDA_OfflineAndGuardrails(t *testing.T) {
 		}
 	}
 }
+
+func TestGenerateStage_ThreePhasesAndGuardrails(t *testing.T) {
+	ctx := context.Background()
+
+	// Stage 1: blueprint
+	s1, err := GenerateStage(ctx, GenerateStageInput{
+		Stage:    "blueprint",
+		Prompt:   "Tạo landing page cho Spa Ánh Dương giảm 40%",
+		Provider: "mock",
+	})
+	if err != nil {
+		t.Fatalf("stage blueprint failed: %v", err)
+	}
+	if s1.Stage != "blueprint" || s1.ShellHTML == "" || s1.BlocksHTML["blk_hero"] == "" {
+		t.Fatalf("stage blueprint missing shellHtml or blk_hero html")
+	}
+	if !strings.Contains(s1.ShellHTML, "PROMPTTOSITE_PATCH_BLOCK_DOM") {
+		t.Fatalf("shellHtml missing live canvas postMessage handler")
+	}
+
+	// Stage 2: body
+	s2, err := GenerateStage(ctx, GenerateStageInput{
+		Stage:    "body",
+		Prompt:   "Tạo landing page cho Spa Ánh Dương giảm 40%",
+		Industry: s1.Industry,
+		Provider: "mock",
+		BlockDoc: &s1.BlockDoc,
+	})
+	if err != nil {
+		t.Fatalf("stage body failed: %v", err)
+	}
+	if s2.BlocksHTML["blk_features"] == "" || s2.BlocksHTML["blk_social"] == "" {
+		t.Fatalf("stage body missing blk_features/blk_social html")
+	}
+
+	// Stage 3: conversion
+	s3, err := GenerateStage(ctx, GenerateStageInput{
+		Stage:    "conversion",
+		Prompt:   "Tạo landing page cho Spa Ánh Dương giảm 40%",
+		Industry: s2.Industry,
+		Provider: "mock",
+		BlockDoc: &s2.BlockDoc,
+	})
+	if err != nil {
+		t.Fatalf("stage conversion failed: %v", err)
+	}
+	if s3.BlocksHTML["blk_pricing"] == "" || s3.BlocksHTML["blk_cta"] == "" {
+		t.Fatalf("stage conversion missing blk_pricing/blk_cta html")
+	}
+
+	// Invalid stage rejected
+	if _, err := GenerateStage(ctx, GenerateStageInput{Stage: "unknown", Prompt: "Landing page spa", Provider: "mock"}); err == nil {
+		t.Fatalf("expected invalid stage to fail")
+	}
+
+	// Metrics quickAction offline polish works on non-hero blocks too
+	patched, html, _, pErr := PatchBlock(ctx, PatchBlockInput{
+		BlockDoc:    s3.BlockDoc,
+		BlockID:     "blk_pricing",
+		QuickAction: "metrics",
+		Provider:    "mock",
+	})
+	if pErr != nil || html == "" {
+		t.Fatalf("metrics quickAction failed: %v", pErr)
+	}
+	if idx := findBlockIdx(&patched, "blk_pricing"); idx < 0 || !strings.Contains(patched.Blocks[idx].Props["subheading"].(string), "98,6%") {
+		t.Fatalf("expected metrics quickAction to update pricing subheading")
+	}
+}

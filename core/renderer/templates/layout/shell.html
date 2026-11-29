@@ -45,8 +45,9 @@
     body.edit-mode-active .edit-mode-badge { display: flex; }
     .edit-image-btn { display: none; }
     body.edit-mode-active .edit-image-btn { display: inline-flex; }
-    body.p2s-in-studio [data-p2s-block] { position: relative; }
+    body.p2s-in-studio [data-p2s-block] { position: relative; transition: outline-color .2s ease, opacity .25s ease; }
     body.p2s-in-studio [data-p2s-block]:hover { outline: 2px dashed rgba(37,99,235,.45); outline-offset: -2px; }
+    body.p2s-in-studio [data-p2s-block].p2s-block-selected { outline: 2px solid #2563eb !important; outline-offset: -2px; box-shadow: inset 0 0 0 2px rgba(37,99,235,.15); }
     .p2s-block-ai-btn {
       display: none; position: absolute; top: 10px; right: 12px; z-index: 35;
       align-items: center; gap: 5px; padding: 6px 11px; border-radius: 9999px;
@@ -56,7 +57,73 @@
     }
     .p2s-block-ai-btn:hover { background: #2563eb; transform: translateY(-1px); }
     body.p2s-in-studio [data-p2s-block]:hover > .p2s-block-ai-btn,
-    body.p2s-in-studio [data-p2s-block]:focus-within > .p2s-block-ai-btn { display: inline-flex; }
+    body.p2s-in-studio [data-p2s-block]:focus-within > .p2s-block-ai-btn,
+    body.p2s-in-studio [data-p2s-block].p2s-block-selected > .p2s-block-ai-btn { display: inline-flex; }
+
+    @keyframes p2sShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    @keyframes p2sRevealPulse {
+      0% { outline: 2px solid #10b981; outline-offset: -2px; box-shadow: inset 0 0 0 4px rgba(16,185,129,.22); }
+      100% { outline: 2px solid transparent; outline-offset: -2px; box-shadow: inset 0 0 0 0 transparent; }
+    }
+    body.p2s-in-studio [data-p2s-block].p2s-block-skeleton {
+      position: relative;
+      overflow: hidden;
+      min-height: 150px;
+    }
+    body.p2s-in-studio [data-p2s-block].p2s-block-skeleton > *:not(.p2s-live-overlay) {
+      opacity: .16;
+      filter: blur(4px);
+      pointer-events: none;
+    }
+    body.p2s-in-studio [data-p2s-block].p2s-block-busy {
+      outline: 2px solid #2563eb !important;
+      outline-offset: -2px;
+      position: relative;
+      overflow: hidden;
+    }
+    body.p2s-in-studio [data-p2s-block].p2s-block-busy > *:not(.p2s-live-overlay) {
+      opacity: .42;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+    .p2s-live-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 38;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(110deg, rgba(255,255,255,.55) 25%, rgba(219,234,254,.72) 50%, rgba(255,255,255,.55) 75%);
+      background-size: 200% 100%;
+      animation: p2sShimmer 1.6s linear infinite;
+      backdrop-filter: blur(2px);
+      pointer-events: none;
+    }
+    .p2s-live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(15,23,42,.25);
+    }
+    .p2s-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #38bdf8;
+      box-shadow: 0 0 0 4px rgba(56,189,248,.28);
+    }
+    body.p2s-in-studio [data-p2s-block].p2s-block-updated {
+      animation: p2sRevealPulse 1.4s ease-out forwards;
+    }
   </style>
 </head>
 <body class="antialiased pb-16 md:pb-0 {{runtime.bodyEditClass}}">
@@ -370,75 +437,130 @@
         }
       }
 
-      document.querySelectorAll('.editable-text').forEach(function (el) {
-        el.addEventListener('blur', function () {
-          if (el.getAttribute('contenteditable') !== 'true') return;
-          window.parent.postMessage({
-            type: 'PROMPTTOSITE_TEXT_UPDATED',
-            payload: {
-              blockId: el.getAttribute('data-block-id') || '',
-              field: el.getAttribute('data-field') || '',
-              key: el.getAttribute('data-key') || '',
-              value: el.innerText.trim()
-            }
-          }, '*');
-        });
-        el.addEventListener('keydown', function (e) {
-          if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
-        });
-        el.addEventListener('paste', function (e) {
-          e.preventDefault();
-          var text = (e.clipboardData || window.clipboardData).getData('text/plain');
-          document.execCommand('insertText', false, text);
-        });
-        el.addEventListener('click', function (e) {
-          if (el.getAttribute('contenteditable') === 'true') e.preventDefault();
-        });
-      });
+      function bindInteractiveTree(root) {
+        if (!root || !root.querySelectorAll) return;
+        var editActive = document.body.classList.contains('edit-mode-active');
 
-      document.querySelectorAll('[data-edit-image-block]').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          window.parent.postMessage({
-            type: 'PROMPTTOSITE_IMAGE_EDIT',
-            payload: {
-              blockId: btn.getAttribute('data-edit-image-block') || '',
-              field: btn.getAttribute('data-edit-image-field') || 'heroImage',
-              key: btn.getAttribute('data-edit-image-field') || 'heroImage'
-            }
-          }, '*');
-        });
-      });
-
-      if (inStudio) {
-        document.body.classList.add('p2s-in-studio');
-      }
-
-      document.querySelectorAll('[data-p2s-block]').forEach(function (sec) {
-        var bid = sec.getAttribute('data-p2s-block') || '';
-        if (inStudio && bid) {
-          var aiBtn = document.createElement('button');
-          aiBtn.type = 'button';
-          aiBtn.className = 'p2s-block-ai-btn';
-          aiBtn.setAttribute('contenteditable', 'false');
-          aiBtn.textContent = '✨ Sửa bằng AI';
-          aiBtn.addEventListener('click', function (e) {
+        root.querySelectorAll('.editable-text').forEach(function (el) {
+          if (el.getAttribute('data-p2s-bound') === '1') return;
+          el.setAttribute('data-p2s-bound', '1');
+          el.setAttribute('contenteditable', editActive ? 'true' : 'false');
+          el.addEventListener('blur', function () {
+            if (el.getAttribute('contenteditable') !== 'true') return;
+            window.parent.postMessage({
+              type: 'PROMPTTOSITE_TEXT_UPDATED',
+              payload: {
+                blockId: el.getAttribute('data-block-id') || '',
+                field: el.getAttribute('data-field') || '',
+                key: el.getAttribute('data-key') || '',
+                value: el.innerText.trim()
+              }
+            }, '*');
+          });
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); el.blur(); }
+          });
+          el.addEventListener('paste', function (e) {
             e.preventDefault();
-            e.stopPropagation();
+            var text = (e.clipboardData || window.clipboardData).getData('text/plain');
+            document.execCommand('insertText', false, text);
+          });
+          el.addEventListener('click', function (e) {
+            if (el.getAttribute('contenteditable') === 'true') e.preventDefault();
+          });
+        });
+
+        root.querySelectorAll('[data-edit-image-block]').forEach(function (btn) {
+          if (btn.getAttribute('data-p2s-bound') === '1') return;
+          btn.setAttribute('data-p2s-bound', '1');
+          btn.addEventListener('click', function () {
+            window.parent.postMessage({
+              type: 'PROMPTTOSITE_IMAGE_EDIT',
+              payload: {
+                blockId: btn.getAttribute('data-edit-image-block') || '',
+                field: btn.getAttribute('data-edit-image-field') || 'heroImage',
+                key: btn.getAttribute('data-edit-image-field') || 'heroImage'
+              }
+            }, '*');
+          });
+        });
+
+        var sections = [];
+        if (root.matches && root.matches('[data-p2s-block]')) sections.push(root);
+        root.querySelectorAll('[data-p2s-block]').forEach(function (s) { sections.push(s); });
+
+        sections.forEach(function (sec) {
+          if (sec.getAttribute('data-p2s-bound') === '1') return;
+          sec.setAttribute('data-p2s-bound', '1');
+          var bid = sec.getAttribute('data-p2s-block') || '';
+          if (inStudio && bid && !sec.querySelector(':scope > .p2s-block-ai-btn')) {
+            var aiBtn = document.createElement('button');
+            aiBtn.type = 'button';
+            aiBtn.className = 'p2s-block-ai-btn';
+            aiBtn.setAttribute('contenteditable', 'false');
+            aiBtn.textContent = '✨ Sửa bằng AI';
+            aiBtn.addEventListener('click', function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              document.querySelectorAll('[data-p2s-block].p2s-block-selected').forEach(function (x) { x.classList.remove('p2s-block-selected'); });
+              sec.classList.add('p2s-block-selected');
+              window.parent.postMessage({
+                type: 'PROMPTTOSITE_OPEN_BLOCK_AI',
+                payload: { blockId: bid }
+              }, '*');
+            });
+            sec.appendChild(aiBtn);
+          }
+          sec.addEventListener('click', function (e) {
+            if (!inStudio) return;
+            if (document.body.classList.contains('edit-mode-active')) {
+              window.parent.postMessage({
+                type: 'PROMPTTOSITE_BLOCK_SELECT',
+                payload: { blockId: bid }
+              }, '*');
+              return;
+            }
+            // Click-to-Edit kiểu Claude Design: tránh kích hoạt khi bấm link/form bên trong
+            if (e.target && e.target.closest && e.target.closest('a,button,input,textarea,select,label,summary')) return;
+            document.querySelectorAll('[data-p2s-block].p2s-block-selected').forEach(function (x) { x.classList.remove('p2s-block-selected'); });
+            sec.classList.add('p2s-block-selected');
             window.parent.postMessage({
               type: 'PROMPTTOSITE_OPEN_BLOCK_AI',
               payload: { blockId: bid }
             }, '*');
           });
-          sec.appendChild(aiBtn);
-        }
-        sec.addEventListener('click', function () {
-          if (!document.body.classList.contains('edit-mode-active')) return;
-          window.parent.postMessage({
-            type: 'PROMPTTOSITE_BLOCK_SELECT',
-            payload: { blockId: bid }
-          }, '*');
         });
-      });
+      }
+
+      function setOverlay(sec, mode, label) {
+        if (!sec) return;
+        var existing = sec.querySelector(':scope > .p2s-live-overlay');
+        if (!mode) {
+          sec.classList.remove('p2s-block-busy', 'p2s-block-skeleton');
+          if (existing) existing.remove();
+          return;
+        }
+        sec.classList.remove('p2s-block-busy', 'p2s-block-skeleton');
+        sec.classList.add(mode === 'busy' ? 'p2s-block-busy' : 'p2s-block-skeleton');
+        if (!existing) {
+          existing = document.createElement('div');
+          existing.className = 'p2s-live-overlay';
+          existing.setAttribute('contenteditable', 'false');
+          sec.appendChild(existing);
+        }
+        if (mode === 'busy' && label) {
+          existing.innerHTML = '<div class="p2s-live-pill"><span class="p2s-live-dot"></span><span></span></div>';
+          var span = existing.querySelector('span:last-child');
+          if (span) span.textContent = label;
+        } else {
+          existing.innerHTML = '';
+        }
+      }
+
+      if (inStudio) {
+        document.body.classList.add('p2s-in-studio');
+      }
+      bindInteractiveTree(document);
 
       window.addEventListener('message', function (event) {
         if (event.source !== window.parent || !event.data) return;
@@ -447,78 +569,7 @@
         if (d.type === 'PROMPTTOSITE_TOGGLE_EDIT_MODE') {
           var active = !!d.active;
           document.body.classList.toggle('edit-mode-active', active);
-          // 5. Popup uu dai & Social Proof Toast (chi chay khi mo trang that)
-      if (!inStudio) {
-        var toastBox = document.getElementById('p2sSocialToast');
-        var toastText = document.getElementById('p2sSocialToastText');
-        var toastClose = document.getElementById('p2sSocialToastClose');
-        if (toastBox && toastText) {
-          var sampleCustomers = [
-            'Anh Minh Tuấn (Hà Nội) vừa đặt lịch tư vấn',
-            'Chị Thanh Hương (TP.HCM) vừa nhận ưu đãi hôm nay',
-            'Anh Quốc Bảo (Đà Nẵng) vừa đăng ký giữ suất'
-          ];
-          var tIdx = 0;
-          var toastDismissed = false;
-          if (toastClose) toastClose.addEventListener('click', function () { toastDismissed = true; toastBox.classList.add('hidden'); });
-          setTimeout(function () {
-            if (toastDismissed) return;
-            toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
-            toastBox.classList.remove('hidden');
-            setInterval(function () {
-              if (toastDismissed) return;
-              tIdx += 1;
-              toastText.textContent = sampleCustomers[tIdx % sampleCustomers.length];
-            }, 9000);
-          }, 4000);
-        }
-
-        var popup = document.getElementById('p2sOfferPopup');
-        var popupClose = document.getElementById('p2sPopupClose');
-        var popupForm = document.getElementById('p2sPopupForm');
-        var popupDone = document.getElementById('p2sPopupDone');
-        var popupErr = document.getElementById('p2sPopupError');
-        if (popup) {
-          var popKey = 'p2s_popup_seen_' + window.location.pathname;
-          var openPopup = function () {
-            try { if (sessionStorage.getItem(popKey)) return; sessionStorage.setItem(popKey, '1'); } catch (e) {}
-            popup.classList.remove('hidden');
-          };
-          var delaySec = Math.max(3, Number(popup.getAttribute('data-delay')) || 12);
-          setTimeout(openPopup, delaySec * 1000);
-          document.addEventListener('mouseleave', function (e) { if (e.clientY <= 4) openPopup(); });
-          if (popupClose) popupClose.addEventListener('click', function () { popup.classList.add('hidden'); });
-          popup.addEventListener('click', function (e) { if (e.target === popup) popup.classList.add('hidden'); });
-          if (popupForm) {
-            popupForm.addEventListener('submit', function (e) {
-              e.preventDefault();
-              if (popupErr) popupErr.classList.add('hidden');
-              var pfd = new FormData(popupForm);
-              var pName = String(pfd.get('fullName') || '').trim();
-              var pPhone = String(pfd.get('phone') || '').replace(/[\s.\-]/g, '');
-              var pConsent = document.getElementById('p2sPopupConsent');
-              if (pName.length < 2) { if (popupErr) { popupErr.textContent = 'Vui lòng nhập họ tên.'; popupErr.classList.remove('hidden'); } return; }
-              if (!/^(\+84|0)\d{9,10}$/.test(pPhone)) { if (popupErr) { popupErr.textContent = 'Số điện thoại không hợp lệ.'; popupErr.classList.remove('hidden'); } return; }
-              if (pConsent && !pConsent.checked) { if (popupErr) { popupErr.textContent = 'Vui lòng đồng ý chính sách bảo mật.'; popupErr.classList.remove('hidden'); } return; }
-              var pAttr = Object.assign({}, attribution, { selectedPackage: 'Popup Ưu Đãi' }, window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {});
-              fetch(LEAD_ENDPOINT, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ fullName: pName, phone: pPhone, note: 'Đăng ký từ Popup ưu đãi', brandName: BRAND, consentAt: new Date().toISOString(), attribution: pAttr })
-              }).then(function (r) {
-                if (!r.ok) throw new Error('err');
-                popupForm.classList.add('hidden');
-                if (popupDone) popupDone.classList.remove('hidden');
-                if (typeof window.__p2sTrackLead === 'function') window.__p2sTrackLead({ content_name: 'Popup Ưu Đãi' });
-              }).catch(function () {
-                if (popupErr) { popupErr.textContent = 'Gửi chưa thành công, vui lòng thử lại.'; popupErr.classList.remove('hidden'); }
-              });
-            });
-          }
-        }
-      }
-
-      document.querySelectorAll('.editable-text').forEach(function (el) {
+          document.querySelectorAll('.editable-text').forEach(function (el) {
             el.setAttribute('contenteditable', active ? 'true' : 'false');
           });
         }
@@ -543,6 +594,66 @@
           if (imgEl && typeof d.url === 'string' && d.url) {
             imgEl.setAttribute('src', d.url);
             imgEl.style.display = 'block';
+          }
+        }
+        if (d.type === 'PROMPTTOSITE_SET_STAGE_SKELETONS') {
+          var skelIds = Array.isArray(d.skeletonBlockIds) ? d.skeletonBlockIds : [];
+          var activeIds = Array.isArray(d.activeBlockIds) ? d.activeBlockIds : [];
+          var activeLabel = typeof d.label === 'string' ? d.label : 'AI đang thiết kế khối này...';
+          skelIds.forEach(function (id) {
+            var sec = document.querySelector('[data-p2s-block="' + id + '"]');
+            setOverlay(sec, 'skeleton', '');
+          });
+          activeIds.forEach(function (id) {
+            var sec = document.querySelector('[data-p2s-block="' + id + '"]');
+            setOverlay(sec, 'busy', activeLabel);
+          });
+        }
+        if (d.type === 'PROMPTTOSITE_CLEAR_SKELETONS') {
+          document.querySelectorAll('[data-p2s-block]').forEach(function (sec) {
+            setOverlay(sec, '', '');
+          });
+        }
+        if (d.type === 'PROMPTTOSITE_SET_BLOCK_BUSY') {
+          if (!d.blockId) {
+            document.querySelectorAll('[data-p2s-block]').forEach(function (sec) { setOverlay(sec, '', ''); });
+          } else {
+            var target = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+            setOverlay(target, d.busy ? 'busy' : '', d.label || 'AI đang chỉnh sửa khối này...');
+            if (d.busy && target && d.scrollIntoView) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        }
+        if (d.type === 'PROMPTTOSITE_SELECT_BLOCK') {
+          document.querySelectorAll('[data-p2s-block].p2s-block-selected').forEach(function (x) { x.classList.remove('p2s-block-selected'); });
+          if (d.blockId) {
+            var selSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+            if (selSec) {
+              selSec.classList.add('p2s-block-selected');
+              if (d.scrollIntoView) selSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+          }
+        }
+        if (d.type === 'PROMPTTOSITE_PATCH_BLOCK_DOM') {
+          if (typeof d.blockId === 'string' && typeof d.html === 'string' && d.html.trim()) {
+            var oldSec = document.querySelector('[data-p2s-block="' + d.blockId + '"]');
+            if (oldSec && oldSec.parentNode) {
+              var wasSelected = oldSec.classList.contains('p2s-block-selected');
+              var wrapper = document.createElement('div');
+              wrapper.innerHTML = d.html.trim();
+              var nextSec = wrapper.firstElementChild;
+              if (nextSec) {
+                oldSec.parentNode.replaceChild(nextSec, oldSec);
+                bindInteractiveTree(nextSec);
+                if (wasSelected) nextSec.classList.add('p2s-block-selected');
+                nextSec.classList.add('p2s-block-updated');
+                setTimeout(function () { nextSec.classList.remove('p2s-block-updated'); }, 1500);
+                if (d.scrollIntoView) {
+                  nextSec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+              }
+            }
           }
         }
       });

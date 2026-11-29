@@ -38,6 +38,7 @@ func newSlug() string {
 func (s *Server) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("/internal/health", s.handleHealth)
 	mux.HandleFunc("/internal/generate", s.handleGenerate)
+	mux.HandleFunc("/internal/generate-stage", s.handleGenerateStage)
 	mux.HandleFunc("/internal/patch-block", s.handlePatchBlock)
 	mux.HandleFunc("/internal/render", s.handleRender)
 	mux.HandleFunc("/internal/workspaces/", s.handleWorkspaces)
@@ -293,6 +294,67 @@ func (s *Server) handleGenerate(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func (s *Server) handleGenerateStage(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+		return
+	}
+	body, err := io.ReadAll(io.LimitReader(r.Body, 6<<20))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "bad request body"})
+		return
+	}
+	if _, ok := VerifyServiceRequest(r, body, s.HMACSecret); !ok {
+		ServiceAuthError(w)
+		return
+	}
+	var req struct {
+		Stage      string                    `json:"stage"`
+		Prompt     string                    `json:"prompt"`
+		Industry   string                    `json:"industry"`
+		Provider   string                    `json:"provider"`
+		UserAPIKey string                    `json:"userApiKey"`
+		BrandHint  string                    `json:"brandHint"`
+		ImageData  *llm.ImageData            `json:"imageData"`
+		BlockDoc   *renderer.BlockDocumentV2 `json:"blockDoc"`
+	}
+	if err := json.Unmarshal(body, &req); err != nil {
+		writeJSON(w, http.StatusBadRequest, map[string]string{"error": "invalid JSON"})
+		return
+	}
+	out, gErr := skills.GenerateStage(r.Context(), skills.GenerateStageInput{
+		Stage:      req.Stage,
+		Prompt:     req.Prompt,
+		Industry:   req.Industry,
+		Provider:   req.Provider,
+		UserAPIKey: req.UserAPIKey,
+		BrandHint:  req.BrandHint,
+		Image:      req.ImageData,
+		BlockDoc:   req.BlockDoc,
+	})
+	if gErr != nil {
+		status := http.StatusInternalServerError
+		if errors.Is(gErr, guardrails.ErrUnsafePrompt) || errors.Is(gErr, guardrails.ErrPromptTooLong) || errors.Is(gErr, guardrails.ErrPromptLeakDetected) {
+			status = http.StatusUnprocessableEntity
+		} else if strings.Contains(gErr.Error(), "giai đoạn không hợp lệ") {
+			status = http.StatusBadRequest
+		}
+		writeJSON(w, status, map[string]string{"error": gErr.Error()})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"success":         true,
+		"stage":           out.Stage,
+		"industry":        out.Industry,
+		"blockDoc":        out.BlockDoc,
+		"updatedBlockIds": out.UpdatedBlockIDs,
+		"blocksHtml":      out.BlocksHTML,
+		"shellHtml":       out.ShellHTML,
+		"provider":        out.ProviderUsed,
+		"notice":          out.Notice,
+	})
+}
+
 func (s *Server) handlePatchBlock(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodPost {
 		writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
@@ -335,11 +397,20 @@ func (s *Server) handlePatchBlock(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, status, map[string]string{"error": pErr.Error()})
 		return
 	}
+	blockHTML := ""
+	for _, b := range doc.Blocks {
+		if b.ID == req.BlockID {
+			blockHTML = renderer.RenderSingleBlockHTML(b, doc, renderer.RenderOptions{DisablePixels: true})
+			break
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
-		"success":  true,
-		"blockDoc": doc,
-		"html":     html,
-		"provider": prov,
+		"success":   true,
+		"blockId":   req.BlockID,
+		"blockDoc":  doc,
+		"html":      html,
+		"blockHtml": blockHTML,
+		"provider":  prov,
 	})
 }
 
