@@ -316,6 +316,23 @@
           });
         });
 
+        // 3b. Chặn điều hướng anchor #... trong iframe srcdoc (tránh reload trang cha bên trong iframe) và cuộn mượt nội bộ
+        root.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+          if (anchor.getAttribute('data-p2s-anchor-bound') === '1') return;
+          anchor.setAttribute('data-p2s-anchor-bound', '1');
+          anchor.addEventListener('click', function (e) {
+            var inSrcdoc = window.location.href === 'about:srcdoc' || window.location.protocol === 'about:';
+            if (!inSrcdoc && !document.body.classList.contains('edit-mode-active')) return;
+            e.preventDefault();
+            if (document.body.classList.contains('edit-mode-active')) return;
+            var hash = anchor.getAttribute('href') || '';
+            if (hash.length > 1) {
+              var target = document.getElementById(hash.slice(1));
+              if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+
         // 4. Form thu thập khách hàng (gắn lại tự động sau mỗi lần thay DOM khối CTA)
         var form = root.querySelector ? root.querySelector('#leadCaptureForm') : null;
         if (form && form.getAttribute('data-p2s-bound') !== '1') {

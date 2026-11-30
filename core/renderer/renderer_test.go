@@ -107,6 +107,9 @@ func TestRenderer_XSSAndCSSInjectionAndSafeURL(t *testing.T) {
 	if !strings.Contains(previewHTML, "var READ_ONLY = true === true;") {
 		t.Fatal("expected ReadOnly=true to set READ_ONLY flag in template runtime")
 	}
+	if !strings.Contains(previewHTML, "data-p2s-anchor-bound") {
+		t.Fatal("expected srcdoc anchor interception handler in rendered HTML")
+	}
 	if !strings.Contains(previewHTML, "/chinh-sach") {
 		t.Fatal("expected /chinh-sach relative privacy URL to be preserved")
 	}
