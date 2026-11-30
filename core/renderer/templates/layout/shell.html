@@ -214,8 +214,9 @@
       var LEAD_ENDPOINT = {{{runtime.leadEndpointJs}}};
       var BRAND = {{{runtime.brandNameJs}}};
       var AB_CFG = {{{runtime.abConfigJs}}};
-      // Chỉ bật chế độ Studio khi chạy trong iframe srcdoc (không bao giờ bật trên trang xuất bản thật)
-      var inStudio = window.parent !== window && (window.location.href === 'about:srcdoc' || window.location.protocol === 'about:');
+      var READ_ONLY = {{{runtime.readOnlyJs}}} === true;
+      // Chỉ bật chế độ Studio khi chạy trong iframe srcdoc và không phải bản xem thử mẫu (READ_ONLY)
+      var inStudio = !READ_ONLY && window.parent !== window && (window.location.href === 'about:srcdoc' || window.location.protocol === 'about:');
       var selectedPackage = '';
       var SAFE_BLOCK_ID_RE = /^[a-zA-Z0-9_-]{1,64}$/;
       var SAFE_IMG_URL_RE = /^(https:\/\/|\/uploads\/|data:image\/(jpeg|png|webp);base64,)/i;
@@ -366,8 +367,8 @@
               submitBtn.textContent = 'Đang gửi...';
             }
 
-            if (inStudio) {
-              window.parent.postMessage({ type: 'PROMPTTOSITE_LEAD_SUBMITTED', payload: lead }, '*');
+            if (inStudio || READ_ONLY) {
+              if (inStudio) window.parent.postMessage({ type: 'PROMPTTOSITE_LEAD_SUBMITTED', payload: lead }, '*');
               return done();
             }
             fetch(LEAD_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(lead) })
@@ -437,6 +438,11 @@
               if (!/^(\+84|0)\d{9,10}$/.test(pPhone)) { if (popupErr) { popupErr.textContent = 'Số điện thoại không hợp lệ.'; popupErr.classList.remove('hidden'); } return; }
               if (pConsent && !pConsent.checked) { if (popupErr) { popupErr.textContent = 'Vui lòng đồng ý chính sách bảo mật.'; popupErr.classList.remove('hidden'); } return; }
               var pAttr = Object.assign({}, attribution, { selectedPackage: 'Popup Ưu Đãi' }, window.__p2sAbVariant ? { abVariant: window.__p2sAbVariant } : {});
+              if (READ_ONLY) {
+                popupForm.classList.add('hidden');
+                if (popupDone) popupDone.classList.remove('hidden');
+                return;
+              }
               fetch(LEAD_ENDPOINT, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },

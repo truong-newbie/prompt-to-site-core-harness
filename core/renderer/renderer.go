@@ -35,6 +35,7 @@ type BlockDocumentV2 struct {
 
 type RenderOptions struct {
 	EditMode          bool
+	ReadOnly          bool
 	LeadEndpoint      string
 	PrivacyURL        string
 	HidePlatformBadge *bool
@@ -401,7 +402,7 @@ func RenderBlockDocumentHTML(doc BlockDocumentV2, opts RenderOptions) string {
 	}
 
 	bodyEditClass := ""
-	if opts.EditMode {
+	if opts.EditMode && !opts.ReadOnly {
 		bodyEditClass = "edit-mode-active"
 	}
 	leadEndpoint := opts.LeadEndpoint
@@ -511,6 +512,7 @@ func RenderBlockDocumentHTML(doc BlockDocumentV2, opts RenderOptions) string {
 			"leadEndpointJs": jsLiteral(leadEndpoint),
 			"brandNameJs":    jsLiteral(brandName),
 			"abConfigJs":     jsLiteral(abConfig),
+			"readOnlyJs":     jsLiteral(opts.ReadOnly),
 			"pixelSnippet":   pixelSnippet,
 		},
 		"blocksHtml": strings.Join(renderedBlocks, "\n"),

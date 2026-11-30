@@ -95,9 +95,17 @@ func TestRenderer_XSSAndCSSInjectionAndSafeURL(t *testing.T) {
 	previewHTML := RenderBlockDocumentHTML(doc, RenderOptions{
 		PrivacyURL:    "/chinh-sach",
 		DisablePixels: true,
+		EditMode:      true,
+		ReadOnly:      true,
 	})
 	if strings.Contains(previewHTML, "fbevents.js") {
 		t.Fatal("expected DisablePixels=true to suppress Meta pixel script")
+	}
+	if strings.Contains(previewHTML, `class="antialiased pb-16 md:pb-0 edit-mode-active`) {
+		t.Fatal("expected ReadOnly=true to suppress edit-mode-active on <body>")
+	}
+	if !strings.Contains(previewHTML, "var READ_ONLY = true === true;") {
+		t.Fatal("expected ReadOnly=true to set READ_ONLY flag in template runtime")
 	}
 	if !strings.Contains(previewHTML, "/chinh-sach") {
 		t.Fatal("expected /chinh-sach relative privacy URL to be preserved")

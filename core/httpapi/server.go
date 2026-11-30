@@ -432,6 +432,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 		BlockDoc renderer.BlockDocumentV2 `json:"blockDoc"`
 		Options  struct {
 			EditMode          bool   `json:"editMode"`
+			ReadOnly          bool   `json:"readOnly"`
 			LeadEndpoint      string `json:"leadEndpoint"`
 			PrivacyURL        string `json:"privacyUrl"`
 			HidePlatformBadge *bool  `json:"hidePlatformBadge"`
@@ -445,6 +446,7 @@ func (s *Server) handleRender(w http.ResponseWriter, r *http.Request) {
 	}
 	html := renderer.RenderBlockDocumentHTML(req.BlockDoc, renderer.RenderOptions{
 		EditMode:          req.Options.EditMode,
+		ReadOnly:          req.Options.ReadOnly,
 		LeadEndpoint:      req.Options.LeadEndpoint,
 		PrivacyURL:        req.Options.PrivacyURL,
 		HidePlatformBadge: req.Options.HidePlatformBadge,
