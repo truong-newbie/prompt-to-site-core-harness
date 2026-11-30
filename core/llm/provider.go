@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const DefaultTimeout = 25 * time.Second
+const DefaultTimeout = 35 * time.Second
 
 var ErrNoCredentials = errors.New("chưa cấu hình API key LLM")
 
@@ -76,7 +76,8 @@ func GenerateJSON(ctx context.Context, req Request) (Result, error) {
 			}
 		}
 		if oKey := strings.TrimSpace(os.Getenv("OPENAI_API_KEY")); oKey != "" {
-			if raw, err := (&OpenAIProvider{}).GenerateJSON(callCtx, oKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
+			sysOpenAI := NewSystemOpenAIProviderFromEnv()
+			if raw, err := sysOpenAI.GenerateJSON(callCtx, oKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
 				return Result{RawJSON: raw, ProviderUsed: "openai"}, nil
 			}
 		}

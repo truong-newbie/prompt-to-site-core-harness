@@ -7,20 +7,140 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"os"
+	"strings"
+	"time"
+)
+
+const (
+	DefaultOpenAIEndpoint       = "https://api.openai.com/v1/chat/completions"
+	DefaultOpenAIModel          = "gpt-4o-mini"
+	DefaultOpenAIAttemptTimeout = 12 * time.Second
 )
 
 type OpenAIProvider struct {
-	Client *http.Client
+	Client                   *http.Client
+	BaseURL                  string
+	Models                   []string
+	VisionModel              string
+	AllowInsecureHTTPForTest bool
 }
 
 func (o *OpenAIProvider) Name() string { return "openai" }
 
-func (o *OpenAIProvider) GenerateJSON(ctx context.Context, apiKey, systemPrompt, userPrompt string, image *ImageData) (string, error) {
-	client := o.Client
-	if client == nil {
-		client = &http.Client{Timeout: DefaultTimeout}
+// ParseModelList tách chuỗi model phân cách bằng dấu phẩy, loại bỏ trùng lặp theo đúng thứ tự.
+func ParseModelList(raw string) []string {
+	parts := strings.Split(raw, ",")
+	seen := make(map[string]struct{}, len(parts))
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		m := strings.TrimSpace(p)
+		if m == "" {
+			continue
+		}
+		if _, ok := seen[m]; ok {
+			continue
+		}
+		seen[m] = struct{}{}
+		out = append(out, m)
 	}
+	return out
+}
 
+// NormalizeOpenAIChatEndpoint chuẩn hóa Base URL về đường dẫn /v1/chat/completions và bắt buộc HTTPS (trừ test nội bộ).
+func NormalizeOpenAIChatEndpoint(raw string, allowHTTP bool) (string, error) {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return DefaultOpenAIEndpoint, nil
+	}
+	u, err := url.Parse(trimmed)
+	if err != nil {
+		return "", fmt.Errorf("OPENAI_BASE_URL không hợp lệ")
+	}
+	scheme := strings.ToLower(u.Scheme)
+	if scheme != "https" && !(allowHTTP && scheme == "http") {
+		return "", fmt.Errorf("OPENAI_BASE_URL phải sử dụng https://")
+	}
+	if strings.TrimSpace(u.Host) == "" {
+		return "", fmt.Errorf("OPENAI_BASE_URL thiếu tên miền")
+	}
+	p := strings.TrimRight(u.Path, "/")
+	switch {
+	case strings.HasSuffix(p, "/chat/completions"):
+		u.Path = p
+	case strings.HasSuffix(p, "/v1"):
+		u.Path = p + "/chat/completions"
+	case p == "":
+		u.Path = "/v1/chat/completions"
+	default:
+		u.Path = p + "/v1/chat/completions"
+	}
+	return u.String(), nil
+}
+
+// NewSystemOpenAIProviderFromEnv đọc cấu hình AI Gateway / OpenAI từ biến môi trường cho nhánh AI hệ thống.
+func NewSystemOpenAIProviderFromEnv() *OpenAIProvider {
+	rawModels := strings.TrimSpace(os.Getenv("OPENAI_MODEL"))
+	if rawModels == "" {
+		rawModels = strings.TrimSpace(os.Getenv("OPENAI_MODELS"))
+	}
+	models := ParseModelList(rawModels)
+	if len(models) == 0 {
+		models = []string{DefaultOpenAIModel}
+	}
+	return &OpenAIProvider{
+		BaseURL:     strings.TrimSpace(os.Getenv("OPENAI_BASE_URL")),
+		Models:      models,
+		VisionModel: strings.TrimSpace(os.Getenv("OPENAI_VISION_MODEL")),
+	}
+}
+
+func (o *OpenAIProvider) resolveModels(hasImage bool) []string {
+	base := o.Models
+	if len(base) == 0 {
+		base = []string{DefaultOpenAIModel}
+	}
+	vision := strings.TrimSpace(o.VisionModel)
+	if !hasImage || vision == "" {
+		return base
+	}
+	out := make([]string, 0, len(base)+1)
+	seen := map[string]struct{}{vision: {}}
+	out = append(out, vision)
+	for _, m := range base {
+		m = strings.TrimSpace(m)
+		if m == "" {
+			continue
+		}
+		if _, ok := seen[m]; ok {
+			continue
+		}
+		seen[m] = struct{}{}
+		out = append(out, m)
+	}
+	return out
+}
+
+type chatHTTPStatusError struct {
+	status int
+}
+
+func (e *chatHTTPStatusError) Error() string {
+	return fmt.Sprintf("openai HTTP %d", e.status)
+}
+
+func (o *OpenAIProvider) callModel(
+	ctx context.Context,
+	client *http.Client,
+	endpoint string,
+	apiKey string,
+	model string,
+	systemPrompt string,
+	userPrompt string,
+	image *ImageData,
+	withResponseFormat bool,
+) (string, error) {
 	var userContent any = userPrompt
 	if image != nil && image.Base64Data != "" && image.MimeType != "" {
 		userContent = []map[string]any{
@@ -32,17 +152,22 @@ func (o *OpenAIProvider) GenerateJSON(ctx context.Context, apiKey, systemPrompt,
 	}
 
 	payload := map[string]any{
-		"model": "gpt-4o-mini",
+		"model": model,
 		"messages": []map[string]any{
 			{"role": "system", "content": systemPrompt},
 			{"role": "user", "content": userContent},
 		},
-		"response_format": map[string]any{"type": "json_object"},
-		"temperature":     0.7,
+		"temperature": 0.7,
+	}
+	if withResponseFormat {
+		payload["response_format"] = map[string]any{"type": "json_object"}
 	}
 	bodyBytes, _ := json.Marshal(payload)
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.openai.com/v1/chat/completions", bytes.NewReader(bodyBytes))
+	attemptCtx, cancel := context.WithTimeout(ctx, DefaultOpenAIAttemptTimeout)
+	defer cancel()
+
+	req, err := http.NewRequestWithContext(attemptCtx, http.MethodPost, endpoint, bytes.NewReader(bodyBytes))
 	if err != nil {
 		return "", err
 	}
@@ -57,7 +182,7 @@ func (o *OpenAIProvider) GenerateJSON(ctx context.Context, apiKey, systemPrompt,
 
 	raw, _ := io.ReadAll(io.LimitReader(resp.Body, 2<<20))
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("openai HTTP %d", resp.StatusCode)
+		return "", &chatHTTPStatusError{status: resp.StatusCode}
 	}
 
 	var parsed struct {
@@ -70,8 +195,54 @@ func (o *OpenAIProvider) GenerateJSON(ctx context.Context, apiKey, systemPrompt,
 	if err := json.Unmarshal(raw, &parsed); err != nil {
 		return "", err
 	}
-	if len(parsed.Choices) == 0 || parsed.Choices[0].Message.Content == "" {
+	if len(parsed.Choices) == 0 || strings.TrimSpace(parsed.Choices[0].Message.Content) == "" {
 		return "", fmt.Errorf("empty openai response")
 	}
 	return parsed.Choices[0].Message.Content, nil
+}
+
+func (o *OpenAIProvider) GenerateJSON(ctx context.Context, apiKey, systemPrompt, userPrompt string, image *ImageData) (string, error) {
+	endpoint, err := NormalizeOpenAIChatEndpoint(o.BaseURL, o.AllowInsecureHTTPForTest)
+	if err != nil {
+		return "", err
+	}
+
+	client := o.Client
+	if client == nil {
+		client = &http.Client{Timeout: DefaultOpenAIAttemptTimeout}
+	}
+
+	hasImage := image != nil && image.Base64Data != "" && image.MimeType != ""
+	models := o.resolveModels(hasImage)
+
+	var lastErr error
+	for _, model := range models {
+		if ctx.Err() != nil {
+			lastErr = ctx.Err()
+			break
+		}
+
+		content, err := o.callModel(ctx, client, endpoint, apiKey, model, systemPrompt, userPrompt, image, true)
+		if err != nil {
+			if statusErr, ok := err.(*chatHTTPStatusError); ok && (statusErr.status == http.StatusBadRequest || statusErr.status == http.StatusUnprocessableEntity) {
+				content, err = o.callModel(ctx, client, endpoint, apiKey, model, systemPrompt, userPrompt, image, false)
+			}
+		}
+		if err != nil {
+			lastErr = err
+			continue
+		}
+
+		obj, jsonErr := ExtractJSONObject(content)
+		if jsonErr != nil || len(obj) == 0 {
+			lastErr = fmt.Errorf("model %s trả về dữ liệu không phải JSON hợp lệ", model)
+			continue
+		}
+		return content, nil
+	}
+
+	if lastErr == nil {
+		lastErr = fmt.Errorf("openai unavailable")
+	}
+	return "", lastErr
 }
