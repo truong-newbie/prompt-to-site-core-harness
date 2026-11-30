@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH KHÓA HỌC, ĐÀO TẠO & EDTECH:
+- Giọng văn: Thực chiến, rõ lộ trình, cam kết đầu ra có thể kiểm chứng bằng kỹ năng và thu nhập.
+- Subheadline: Nhấn mạnh tỷ lệ 80% thực hành dự án thật, Mentor sửa bài 1:1 hằng tuần, lộ trình rõ theo số tuần (30 ngày / 8 tuần).
+- Features: (1) Thực hành trên bài toán doanh nghiệp thật, (2) Mentor kèm 1:1 giải đáp trực tiếp, (3) Video & tài liệu cập nhật trọn đời + kết nối việc làm.
+- Pricing 3 bậc: Gói Tự học -> Gói Chuyên sâu kèm Mentor 1:1 (BÁN CHẠY NHẤT) -> Gói Đào tạo Doanh nghiệp.
+- Biến thể khuyên dùng: heroVariant "video-lead" hoặc "split-image"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "lead-form-split".
+- Mã ảnh hợp lệ (imageId): course_1 (nhóm học thực hành), course_2 (lớp công nghệ), course_3 (hội thảo chuyên gia), course_4 (học trực tuyến 1:1).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Làm Chủ Kỹ Năng Thực Chiến & Xây Dựng Portfolio Chuẩn Tuyển Dụng Sau 6 Tuần","subheadline":"80% thời lượng thực hành trên dự án thật, Mentor sửa bài chi tiết 1:1 mỗi tuần và hỗ trợ hoàn thiện CV.","discountText":"Học bổng ưu đãi 40% dành riêng cho 20 học viên đăng ký sớm nhất tuần này"}

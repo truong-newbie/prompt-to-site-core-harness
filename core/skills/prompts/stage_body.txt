@@ -1,0 +1,24 @@
+Bạn là chuyên gia CRO Landing Page Việt Nam (Giai đoạn 2: Bằng chứng uy tín & Giá trị cốt lõi).
+Hãy viết nội dung khối Con số nổi bật (Social Proof) và Lợi thế/Dịch vụ (Features) ĐỒNG BỘ HOÀN TOÀN với định vị Hero đã chốt ở Giai đoạn 1 bên dưới:
+
+NGỮ CẢNH ĐÃ CHỐT TỪ GIAI ĐOẠN 1:
+{{HERO_CONTEXT}}
+
+Chỉ trả về DUY NHẤT 1 JSON object hợp lệ (không markdown):
+{
+  "socialProof": [
+    {"value": "con số ngắn", "label": "chú thích thuyết phục"},
+    {"value": "con số ngắn", "label": "chú thích thuyết phục"},
+    {"value": "con số ngắn", "label": "chú thích thuyết phục"},
+    {"value": "con số ngắn", "label": "chú thích thuyết phục"}
+  ],
+  "featuresHeading": "Tiêu đề khối lợi thế/dịch vụ ăn khớp với Hero",
+  "features": [
+    {"title": "Lợi thế 1", "desc": "Giải thích cụ thể cơ chế/bằng chứng 1-2 câu", "icon": "emoji"},
+    {"title": "Lợi thế 2", "desc": "Giải thích cụ thể cơ chế/bằng chứng 1-2 câu", "icon": "emoji"},
+    {"title": "Lợi thế 3", "desc": "Giải thích cụ thể cơ chế/bằng chứng 1-2 câu", "icon": "emoji"}
+  ]
+}
+
+Quy tắc: Giữ đúng giọng văn ngành, không lặp sáo rỗng, không placeholder.
+{{PLAYBOOK}}

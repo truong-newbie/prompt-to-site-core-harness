@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH DOANH NGHIỆP B2B, PHẦN MỀM, Ô TÔ & TÀI CHÍNH-BẢO HIỂM:
+- Giọng văn: Chuyên nghiệp, tập trung vào ROI đo lường được (tiết kiệm chi phí, tăng tốc quy trình, bảo vệ tài sản) và độ tin cậy pháp nhân.
+- Subheadline: Nêu rõ thời gian triển khai thực tế, cam kết SLA vận hành 24/7, hợp đồng pháp nhân và xuất đầy đủ hóa đơn VAT.
+- Features: (1) Triển khai chuẩn hóa nhanh không gián đoạn đội ngũ, (2) Báo cáo số liệu minh bạch theo thời gian thực, (3) Hỗ trợ kỹ thuật 1:1 & cam kết SLA bằng văn bản.
+- Pricing 3 bậc: Gói Khởi động (5–15 nhân sự) -> Gói Tăng trưởng Tự động hóa (BÁN CHẠY NHẤT) -> Gói Enterprise Hạ tầng riêng.
+- Biến thể khuyên dùng: heroVariant "video-lead" hoặc "dark-spotlight"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "lead-form-split".
+- Mã ảnh hợp lệ (imageId): b2b_1 (đội ngũ chuyên gia tư vấn), b2b_2 (dashboard phân tích số liệu), b2b_3 (văn phòng doanh nghiệp hiện đại), b2b_4 (biểu đồ tăng trưởng doanh thu).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Chuẩn Hóa Vận Hành & Nhân Đôi Tỷ Lệ Chốt Đơn Cho Doanh Nghiệp Trong 14 Ngày","subheadline":"Triển khai trọn gói hệ thống tự động hóa, dashboard theo dõi ROI thời gian thực và cam kết SLA hỗ trợ trong 15 phút.","discountText":"Tặng gói tư vấn lộ trình & cấu hình hệ thống trị giá 5.000.000đ cho 10 doanh nghiệp tháng này"}

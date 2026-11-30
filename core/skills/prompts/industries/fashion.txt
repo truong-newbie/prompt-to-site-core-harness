@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH THỜI TRANG, PHỤ KIỆN & BOUTIQUE:
+- Giọng văn: Thời thượng, tôn dáng/khí chất, nhấn mạnh chất liệu tự nhiên và phom dáng thiết kế riêng.
+- Subheadline: Cam kết 100% ảnh thật studio, được kiểm tra hàng trước khi thanh toán, đổi size tận nhà miễn phí trong 7 ngày.
+- Features: (1) Chất liệu lụa tơ tằm/linen thoáng mát ít nhăn, (2) Phom dáng may đo tôn dáng người Việt, (3) Đổi size linh hoạt tận nơi & giao nhanh toàn quốc.
+- Pricing 3 bậc: 1 Sản phẩm lẻ -> Combo 2 thiết kế tự chọn (BÁN CHẠY NHẤT) -> Set Quà tặng VIP 3 món.
+- Biến thể khuyên dùng: heroVariant "editorial-luxury"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "urgency-banner".
+- Mã ảnh hợp lệ (imageId): fashion_1 (phong cách công sở thanh lịch), fashion_2 (bộ sưu tập cao cấp), fashion_3 (chất liệu lụa mềm mại), fashion_4 (lookbook đường phố).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Tôn Dáng Thanh Lịch Với Bộ Sưu Tập Lụa Tơ Tằm Phiên Bản Giới Hạn","subheadline":"Cắt may tinh xảo theo số đo chuẩn Việt, 100% ảnh thật tại studio và hỗ trợ đổi size tận nhà trong 7 ngày.","discountText":"Giảm ngay 25% & Freeship hỏa tốc khi đặt từ 2 thiết kế trong hôm nay"}

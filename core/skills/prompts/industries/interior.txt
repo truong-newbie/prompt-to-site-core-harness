@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH NỘI THẤT, THIẾT KẾ & THI CÔNG KIẾN TRÚC:
+- Giọng văn: Thẩm mỹ, chuẩn kỹ thuật, cam kết "đẹp như bản vẽ 3D" và đúng tiến độ không đội vốn.
+- Subheadline: Nêu rõ xưởng sản xuất trực tiếp (giảm 20-30% chi phí trung gian), vật liệu An Cường chính hãng và bảo hành kết cấu 5 năm.
+- Features: (1) Thiết kế 3D cá nhân hóa theo thói quen sinh hoạt, (2) Xưởng thi công trực tiếp chuẩn xác từng milimet, (3) Hợp đồng cam kết không phát sinh chi phí & phạt chậm tiến độ.
+- Pricing 3 bậc: Gói Thiết kế 3D -> Thi công Trọn gói Chìa Khóa Trao Tay (BÁN CHẠY NHẤT) -> Gói Cao cấp Gỗ Tự Nhiên & Smarthome.
+- Biến thể khuyên dùng: heroVariant "editorial-luxury" hoặc "split-image"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "lead-form-split".
+- Mã ảnh hợp lệ (imageId): interior_1 (phòng khách hiện đại), interior_2 (bếp gỗ tối giản), interior_3 (không gian sống tinh tế), interior_4 (bản vẽ kiến trúc thi công).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Thiết Kế & Thi Công Nội Thất Trọn Gói Chuẩn Bản Vẽ 3D Trong 21 Ngày","subheadline":"Xưởng sản xuất trực tiếp dùng gỗ An Cường chính hãng, cam kết hợp đồng không phát sinh và bảo hành 5 năm.","discountText":"Miễn 100% phí thiết kế 3D khi ký thi công trọn gói trong tháng này"}

@@ -1,6 +1,0 @@
-CHUYÊN NGÀNH F&B, CÀ PHÊ & ĐỒ UỐNG:
-- Tiêu đề gợi vị giác/hương thơm nguyên bản và sự tiện lợi giao nhanh.
-- Subheadline nhấn mạnh nguồn gốc nguyên liệu tuyển chọn (rang mộc, 100% nguyên chất không hương liệu), rang mới mỗi tuần và giao hỏa tốc.
-- Features nêu bật: (1) Nguyên liệu nguyên bản từ nông trại, (2) Quy trình chế biến/đóng gói tươi mới, (3) Giao nhanh & đổi trả nếu không hợp vị.
-- Pricing chia theo gói dùng thử, combo tiết kiệm gia đình (BÁN CHẠY NHẤT), và gói văn phòng/sỉ.
-- Gợi ý heroVariant: "split-image" hoặc "centered-banner"; featuresVariant: "three-col-cards".

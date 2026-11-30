@@ -1,7 +1,0 @@
-CHUYÊN NGÀNH THẨM MỸ, SPA & Y TẾ:
-- Tiêu đề đánh trúng mong muốn cải thiện ngoại hình/làn da/sức khỏe nhanh, an toàn không xâm lấn.
-- Subheadline bắt buộc nêu công nghệ chuẩn y khoa/bác sĩ chuyên khoa trực tiếp thăm khám và cam kết hiệu quả bằng văn bản.
-- Features nhấn mạnh: (1) Thiết bị chính hãng an toàn không nghỉ dưỡng, (2) Phác đồ cá nhân hóa 1:1, (3) Minh bạch chi phí không phát sinh.
-- Pricing chia 3 bậc rõ ràng: Trải nghiệm lần đầu -> Liệu trình toàn diện (BÁN CHẠY NHẤT) -> VIP chăm sóc định kỳ.
-- Testimonials nêu cụ thể độ tuổi, khu vực và cảm nhận nhẹ nhàng/hiệu quả thực tế.
-- Gợi ý heroVariant: "editorial-luxury" hoặc "split-image"; featuresVariant: "bento-grid".

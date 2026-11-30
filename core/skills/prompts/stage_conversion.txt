@@ -1,0 +1,28 @@
+Bạn là chuyên gia CRO Landing Page Việt Nam (Giai đoạn 3: Bảng giá, Đánh giá thật, FAQ & Chốt đơn CTA).
+Hãy hoàn thiện phần chuyển đổi ĐỒNG BỘ CHẶT CHẼ với lời hứa Hero và ưu đãi đã chốt ở Giai đoạn 1:
+
+NGỮ CẢNH ĐÃ CHỐT TỪ GIAI ĐOẠN 1:
+{{HERO_CONTEXT}}
+
+Chỉ trả về DUY NHẤT 1 JSON object hợp lệ (không markdown):
+{
+  "pricing": [
+    {"name": "Gói khởi đầu", "price": "giá bán VNĐ", "originalPrice": "giá gốc VNĐ", "desc": "quyền lợi cụ thể", "badge": ""},
+    {"name": "Gói chủ lực", "price": "giá bán VNĐ", "originalPrice": "giá gốc VNĐ", "desc": "quyền lợi cụ thể", "badge": "BÁN CHẠY NHẤT"},
+    {"name": "Gói cao cấp", "price": "giá bán VNĐ", "originalPrice": "giá gốc VNĐ", "desc": "quyền lợi cụ thể", "badge": ""}
+  ],
+  "testimonials": [
+    {"name": "Tên khách hàng (tuổi, khu vực)", "role": "Nghề nghiệp", "comment": "Cảm nhận chi tiết kết quả thực tế", "rating": 5},
+    {"name": "Tên khách hàng (tuổi, khu vực)", "role": "Nghề nghiệp", "comment": "Cảm nhận chi tiết kết quả thực tế", "rating": 5}
+  ],
+  "faq": [
+    {"question": "Câu hỏi thường gặp 1?", "answer": "Giải đáp rõ ràng 1-2 câu"},
+    {"question": "Câu hỏi thường gặp 2?", "answer": "Giải đáp rõ ràng 1-2 câu"},
+    {"question": "Câu hỏi thường gặp 3?", "answer": "Giải đáp rõ ràng 1-2 câu"}
+  ],
+  "ctaHeading": "Tiêu đề kêu gọi đăng ký đồng bộ ưu đãi Hero",
+  "ctaSubheading": "Lời cam kết phản hồi nhanh & bảo mật thông tin"
+}
+
+Quy tắc: Không viết placeholder, tên khách hàng phải chân thực theo đúng tệp khách của ngành.
+{{PLAYBOOK}}

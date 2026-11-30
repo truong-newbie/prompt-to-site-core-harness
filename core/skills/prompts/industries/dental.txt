@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH NHA KHOA & PHÒNG KHÁM CHUYÊN KHOA:
+- Giọng văn: Chuẩn xác y khoa, đáng tin cậy, xóa bỏ nỗi sợ đau và lo ngại chi phí phát sinh.
+- Subheadline: Nêu rõ bác sĩ RHM giàu kinh nghiệm trực tiếp điều trị, chụp CT ConeBeam 3D miễn phí, bảo hành chính hãng dài hạn.
+- Features: (1) Bác sĩ chuyên khoa trực tiếp thực hiện, (2) Công nghệ scan 3D không đau – vô trùng chuẩn Bộ Y Tế, (3) Hợp đồng & thẻ bảo hành minh bạch, hỗ trợ trả góp 0%.
+- Pricing 3 bậc: Khám & Gói cơ bản -> Gói tiêu chuẩn bảo hành 10 năm (BÁN CHẠY NHẤT) -> Gói thẩm mỹ toàn hàm cao cấp.
+- Biến thể khuyên dùng: heroVariant "split-image" hoặc "editorial-luxury"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "lead-form-split".
+- Mã ảnh hợp lệ (imageId): dental_1 (phòng khám hiện đại), dental_2 (nụ cười tự tin), dental_3 (khám nha khoa), dental_4 (thiết bị scan chuẩn đoán).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Kiến Tạo Nụ Cười Đều Đẹp & Ăn Nhai Chắc Khỏe Không Đau Sau 48 Giờ","subheadline":"Bác sĩ chuyên khoa trực tiếp thăm khám cùng máy scan 3D, bảo hành chính hãng 10 năm và hỗ trợ trả góp 0%.","discountText":"Tặng gói chụp phim CT 3D trị giá 1.500.000đ & ưu đãi 30% khi đặt hẹn online"}

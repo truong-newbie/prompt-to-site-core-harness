@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH CÀ PHÊ, TRÀ SỮA & ĐỒ UỐNG F&B:
+- Giọng văn: Gần gũi, gợi vị giác, nhấn mạnh nguyên liệu sạch – rang xay/pha chế tươi mới mỗi ngày.
+- Subheadline: Nêu rõ nguồn gốc nông trại (Đà Lạt/Cầu Đất), không hương liệu hóa chất, giao nhanh trong 2 giờ nội thành.
+- Features: (1) 100% nguyên liệu tuyển chọn nguyên bản, (2) Rang mới / pha chế tươi mỗi ngày giữ trọn hương vị, (3) Giao hỏa tốc & đổi mới nếu chưa hài lòng.
+- Pricing 3 bậc: Gói Dùng thử -> Combo Tiết kiệm / Gia đình (BÁN CHẠY NHẤT) -> Gói Văn phòng / Sỉ định kỳ.
+- Biến thể khuyên dùng: heroVariant "split-image" hoặc "centered-banner"; featuresVariant "three-col-cards"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "urgency-banner".
+- Mã ảnh hợp lệ (imageId): coffee_1 (tách latte nghệ thuật), coffee_2 (hạt cà phê rang mộc), coffee_3 (không gian quán specialty), coffee_4 (pha chế thủ công).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Đậm Vị Cà Phê Rang Mộc Cầu Đất — Thơm Nồng Nguyên Bản Từng Giọt Sáng","subheadline":"100% hạt chín cây tuyển chọn rang mới mỗi tuần, không tẩm bơ hóa chất, giao nhanh 2 giờ nội thành.","discountText":"Ưu đãi khai trương: Mua 1 Tặng 1 & Freeship cho đơn đặt hàng đầu tiên"}

@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH BẤT ĐỘNG SẢN, CĂN HỘ & ĐẦU TƯ DỰ ÁN:
+- Giọng văn: Đẳng cấp, minh bạch pháp lý, tập trung vào vị trí chiến lược, tiềm năng tăng giá và dòng tiền cho thuê.
+- Subheadline: Nêu rõ pháp lý sổ hồng lâu dài, tiến độ bàn giao, lịch thanh toán giãn nhẹ và hỗ trợ vay ngân hàng lãi suất 0%.
+- Features: (1) Vị trí kết nối hạ tầng & tiện ích ngoại khu đồng bộ, (2) Pháp lý minh bạch – sổ hồng sở hữu lâu dài, (3) Chính sách thanh toán nhẹ vốn & chiết khấu thanh toán sớm.
+- Pricing 3 bậc: Căn 1PN / Studio đầu tư -> Căn 2PN Gia đình Góc View Đẹp (BÁN CHẠY NHẤT) -> Căn 3PN / Shophouse Thương Mại.
+- Biến thể khuyên dùng: heroVariant "dark-spotlight" hoặc "editorial-luxury"; featuresVariant "bento-grid"; pricingVariant "comparison-highlight"; testimonialsVariant "metric-cards"; ctaVariant "lead-form-split".
+- Mã ảnh hợp lệ (imageId): realestate_1 (tổ hợp căn hộ cao cấp), realestate_2 (biệt thự hiện đại), realestate_3 (khu đô thị xanh), realestate_4 (kiến trúc mặt tiền sang trọng).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Sở Hữu Căn Hộ View Sông Trung Tâm Với Vốn Tự Có Chỉ Từ 450 Triệu","subheadline":"Pháp lý sổ hồng lâu dài, ngân hàng hỗ trợ lãi suất 0% trong 24 tháng và nhận ngay bảng tính dòng tiền cho thuê thực tế.","discountText":"Chiết khấu 8% & Tặng gói nội thất 120 triệu cho 15 suất giữ chỗ sớm"}

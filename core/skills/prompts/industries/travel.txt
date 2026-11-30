@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH DU LỊCH, RESORT, KHÁCH SẠN & TOUR TRẢI NGHIỆM:
+- Giọng văn: Hào hứng, truyền cảm hứng nghỉ dưỡng, minh bạch lịch trình và chính sách hoàn/đổi ngày linh hoạt.
+- Subheadline: Nêu rõ trọn gói phòng + đưa đón + trải nghiệm địa phương, không phụ thu ẩn, hỗ trợ dời lịch miễn phí trước 7 ngày.
+- Features: (1) Lịch trình tối ưu trải nghiệm – không ép mua sắm, (2) Combo vé + lưu trú tiết kiệm tới 30% so với đặt lẻ, (3) Hướng dẫn viên/CSKH đồng hành 24/7 suốt chuyến đi.
+- Pricing 3 bậc: Combo 2N1Đ Cuối Tuần -> Tour/Nghỉ Dưỡng Trọn Gói 3N2Đ (BÁN CHẠY NHẤT) -> Gói Villa Gia Đình / Team Building.
+- Biến thể khuyên dùng: heroVariant "video-lead" hoặc "centered-banner"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "urgency-banner".
+- Mã ảnh hợp lệ (imageId): travel_1 (resort hồ bơi sang trọng), travel_2 (bãi biển trong xanh), travel_3 (phòng nghỉ dưỡng view biển), travel_4 (khung cảnh hoàng hôn nghỉ dưỡng).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Kỳ Nghỉ 3N2Đ Trọn Gói Resort 5 Sao View Biển — Xách Vali Lên Và Đi","subheadline":"Bao gồm vé khứ hồi, đưa đón sân bay, buffet sáng và trải nghiệm du thuyền; cam kết không phụ thu phát sinh.","discountText":"Giảm 25% & Tặng 1 bữa tối BBQ hải sản cho nhóm đặt từ 4 khách hôm nay"}

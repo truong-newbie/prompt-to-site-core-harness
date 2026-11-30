@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH MỸ PHẨM, SKINCARE & DƯỢC MỸ PHẨM:
+- Giọng văn: Khoa học, minh bạch bảng thành phần, giải quyết đúng vấn đề da (nám, mụn, lão hóa, phục hồi).
+- Subheadline: Nêu rõ hoạt chất chính hãng, tem kiểm định công bố mỹ phẩm, hoàn tiền 100% nếu kích ứng trong 14 ngày.
+- Features: (1) Bảng thành phần tinh sạch không paraben/cồn khô, (2) Phù hợp làn da nhạy cảm khí hậu Việt, (3) Chính sách hoàn tiền 14 ngày & chuyên viên theo dõi 1:1.
+- Pricing 3 bậc: Chai lẻ / Minisize -> Bộ đôi Phục Hồi Chuyên Sâu (BÁN CHẠY NHẤT) -> Bộ Routine Toàn Diện 4 bước.
+- Biến thể khuyên dùng: heroVariant "editorial-luxury" hoặc "split-image"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "urgency-banner".
+- Mã ảnh hợp lệ (imageId): cosmetics_1 (mỹ phẩm thiên nhiên), cosmetics_2 (bộ serum dưỡng da), cosmetics_3 (skincare routine), cosmetics_4 (chai lọ tối giản cao cấp).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Phục Hồi Hàng Rào Bảo Vệ Da & Mờ Thâm Rõ Rệt Sau 14 Ngày Sử Dụng","subheadline":"Công thức Niacinamide 5% kết hợp B5 tinh khiết chuẩn kiểm nghiệm, tặng chuyên viên soi da online & hoàn tiền nếu kích ứng.","discountText":"Ưu đãi 30% Combo Sáng Da & Tặng kèm Sữa Rửa Mặt dịu nhẹ hôm nay"}

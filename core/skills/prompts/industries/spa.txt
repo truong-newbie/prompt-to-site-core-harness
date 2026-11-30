@@ -1,0 +1,8 @@
+CHUYÊN NGÀNH THẨM MỸ & SPA (CHĂM SÓC DA, GIẢM BÉO, TRẺ HÓA):
+- Giọng văn: Nhẹ nhàng, tinh tế, tạo cảm giác an tâm y khoa và nâng niu khách hàng.
+- Subheadline: Bắt buộc nêu công nghệ chính hãng, chuyên viên/bác sĩ thăm khám 1:1 và cam kết bằng văn bản không phát sinh phí.
+- Features: (1) Thiết bị kiểm định an toàn không xâm lấn, (2) Phác đồ cá nhân hóa theo tình trạng da/vóc dáng, (3) Báo giá trọn gói minh bạch.
+- Pricing 3 bậc: Trải nghiệm lần đầu -> Liệu trình toàn diện (BÁN CHẠY NHẤT) -> VIP chăm sóc định kỳ.
+- Biến thể khuyên dùng: heroVariant "editorial-luxury" hoặc "split-image"; featuresVariant "bento-grid"; pricingVariant "featured-ribbon"; testimonialsVariant "metric-cards"; ctaVariant "urgency-banner".
+- Mã ảnh hợp lệ (imageId): spa_1 (chăm sóc da), spa_2 (không gian spa), spa_3 (trị liệu thảo mộc), spa_4 (phòng VIP).
+- Ví dụ mẫu chuẩn CRO: {"headline":"Tái Tạo Làn Da Căng Bóng & Sáng Mịn Chỉ Sau 1 Liệu Trình Chuẩn Y Khoa","subheadline":"Ứng dụng công nghệ không xâm lấn FDA, soi da 1:1 cùng bác sĩ da liễu, cam kết hiệu quả bằng văn bản.","discountText":"Ưu đãi 40% buổi trải nghiệm đầu tiên cho 25 khách đặt lịch hôm nay"}
