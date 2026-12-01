@@ -179,3 +179,27 @@ func TestOpenAIProvider_VisionModelPrioritizedAndBYOKIsolated(t *testing.T) {
 		t.Fatalf("BYOK model mismatch: got %v", gotModels)
 	}
 }
+
+func TestResolveSystemOpenAICredentials_XmikeDefaults(t *testing.T) {
+	t.Setenv("OPENAI_API_KEY", "")
+	t.Setenv("XMIKE_API_KEY", "sk-xmike-test-123")
+	t.Setenv("OPENAI_BASE_URL", "")
+	t.Setenv("OPENAI_MODEL", "")
+	t.Setenv("OPENAI_MODELS", "")
+	t.Setenv("OPENAI_VISION_MODEL", "")
+
+	key, p := ResolveSystemOpenAICredentials()
+	if key != "sk-xmike-test-123" {
+		t.Fatalf("expected XMIKE_API_KEY fallback, got %q", key)
+	}
+	ep, err := NormalizeOpenAIChatEndpoint(p.BaseURL, false)
+	if err != nil || ep != "https://api.xmike.de/v1/chat/completions" {
+		t.Fatalf("expected Xmike chat endpoint, got %q (%v)", ep, err)
+	}
+	if strings.Join(p.Models, ",") != DefaultXmikeModels {
+		t.Fatalf("expected default Xmike models %q, got %v", DefaultXmikeModels, p.Models)
+	}
+	if p.VisionModel != "gpt-6-luna" {
+		t.Fatalf("expected vision model gpt-6-luna, got %q", p.VisionModel)
+	}
+}

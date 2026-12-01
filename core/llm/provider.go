@@ -9,7 +9,7 @@ import (
 	"time"
 )
 
-const DefaultTimeout = 35 * time.Second
+const DefaultTimeout = 38 * time.Second
 
 var ErrNoCredentials = errors.New("chưa cấu hình API key LLM")
 
@@ -70,16 +70,39 @@ func GenerateJSON(ctx context.Context, req Request) (Result, error) {
 		}
 		return Result{RawJSON: raw, ProviderUsed: "openai"}, nil
 	case "auto":
-		if gKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")); gKey != "" {
-			if raw, err := (&GeminiProvider{}).GenerateJSON(callCtx, gKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
-				return Result{RawJSON: raw, ProviderUsed: "gemini"}, nil
+		primary := strings.ToLower(strings.TrimSpace(os.Getenv("SYSTEM_AI_PRIMARY")))
+		tryOpenAI := func() (Result, bool) {
+			if oKey, sysOpenAI := ResolveSystemOpenAICredentials(); oKey != "" {
+				if raw, err := sysOpenAI.GenerateJSON(callCtx, oKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
+					return Result{RawJSON: raw, ProviderUsed: "openai"}, true
+				}
 			}
+			return Result{}, false
 		}
-		if oKey := strings.TrimSpace(os.Getenv("OPENAI_API_KEY")); oKey != "" {
-			sysOpenAI := NewSystemOpenAIProviderFromEnv()
-			if raw, err := sysOpenAI.GenerateJSON(callCtx, oKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
-				return Result{RawJSON: raw, ProviderUsed: "openai"}, nil
+		tryGemini := func() (Result, bool) {
+			if gKey := strings.TrimSpace(os.Getenv("GEMINI_API_KEY")); gKey != "" {
+				if raw, err := (&GeminiProvider{}).GenerateJSON(callCtx, gKey, req.SystemPrompt, req.UserPrompt, req.Image); err == nil {
+					return Result{RawJSON: raw, ProviderUsed: "gemini"}, true
+				}
 			}
+			return Result{}, false
+		}
+
+		if primary == "openai" || primary == "xmike" || primary == "xmikeapi" {
+			if res, ok := tryOpenAI(); ok {
+				return res, nil
+			}
+			if res, ok := tryGemini(); ok {
+				return res, nil
+			}
+			return Result{}, ErrNoCredentials
+		}
+
+		if res, ok := tryGemini(); ok {
+			return res, nil
+		}
+		if res, ok := tryOpenAI(); ok {
+			return res, nil
 		}
 		return Result{}, ErrNoCredentials
 	default:

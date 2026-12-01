@@ -15,8 +15,10 @@ import (
 
 const (
 	DefaultOpenAIEndpoint       = "https://api.openai.com/v1/chat/completions"
+	DefaultXmikeBaseURL         = "https://api.xmike.de/v1"
+	DefaultXmikeModels          = "gpt-6-luna,glm-5.3-flash"
 	DefaultOpenAIModel          = "gpt-4o-mini"
-	DefaultOpenAIAttemptTimeout = 12 * time.Second
+	DefaultOpenAIAttemptTimeout = 20 * time.Second
 )
 
 type OpenAIProvider struct {
@@ -79,20 +81,50 @@ func NormalizeOpenAIChatEndpoint(raw string, allowHTTP bool) (string, error) {
 	return u.String(), nil
 }
 
-// NewSystemOpenAIProviderFromEnv đọc cấu hình AI Gateway / OpenAI từ biến môi trường cho nhánh AI hệ thống.
+// NewSystemOpenAIProviderFromEnv đọc cấu hình AI Gateway / XmikeAPI / OpenAI từ biến môi trường cho nhánh AI hệ thống.
 func NewSystemOpenAIProviderFromEnv() *OpenAIProvider {
+	_, provider := ResolveSystemOpenAICredentials()
+	return provider
+}
+
+// ResolveSystemOpenAICredentials ưu tiên OPENAI_API_KEY, fallback XMIKE_API_KEY và tự gắn BaseURL Xmike khi dùng XMIKE_API_KEY.
+func ResolveSystemOpenAICredentials() (string, *OpenAIProvider) {
+	openAIKey := strings.TrimSpace(os.Getenv("OPENAI_API_KEY"))
+	xmikeKey := strings.TrimSpace(os.Getenv("XMIKE_API_KEY"))
+	apiKey := openAIKey
+	usingXmikeKey := false
+	if apiKey == "" && xmikeKey != "" {
+		apiKey = xmikeKey
+		usingXmikeKey = true
+	}
+
+	baseURL := strings.TrimSpace(os.Getenv("OPENAI_BASE_URL"))
+	if baseURL == "" && usingXmikeKey {
+		baseURL = DefaultXmikeBaseURL
+	}
+
 	rawModels := strings.TrimSpace(os.Getenv("OPENAI_MODEL"))
 	if rawModels == "" {
 		rawModels = strings.TrimSpace(os.Getenv("OPENAI_MODELS"))
 	}
 	models := ParseModelList(rawModels)
 	if len(models) == 0 {
-		models = []string{DefaultOpenAIModel}
+		if usingXmikeKey || strings.Contains(strings.ToLower(baseURL), "xmike.de") {
+			models = ParseModelList(DefaultXmikeModels)
+		} else {
+			models = []string{DefaultOpenAIModel}
+		}
 	}
-	return &OpenAIProvider{
-		BaseURL:     strings.TrimSpace(os.Getenv("OPENAI_BASE_URL")),
+
+	visionModel := strings.TrimSpace(os.Getenv("OPENAI_VISION_MODEL"))
+	if visionModel == "" && (usingXmikeKey || strings.Contains(strings.ToLower(baseURL), "xmike.de")) {
+		visionModel = "gpt-6-luna"
+	}
+
+	return apiKey, &OpenAIProvider{
+		BaseURL:     baseURL,
 		Models:      models,
-		VisionModel: strings.TrimSpace(os.Getenv("OPENAI_VISION_MODEL")),
+		VisionModel: visionModel,
 	}
 }
 
