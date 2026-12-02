@@ -4,11 +4,30 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
 	"unicode/utf8"
 )
+
+const DefaultPublicOGImage = "https://prompttosite.online/opengraph-image"
+
+func resolvePublicOGImage(marketing *MarketingConfig, heroImage string) string {
+	if marketing != nil {
+		if candidate := strings.TrimSpace(marketing.OGImage); strings.HasPrefix(strings.ToLower(candidate), "https://") {
+			return candidate
+		}
+	}
+	trimmedHero := strings.TrimSpace(heroImage)
+	if strings.HasPrefix(strings.ToLower(trimmedHero), "https://") {
+		return trimmedHero
+	}
+	if appURL := strings.TrimRight(strings.TrimSpace(os.Getenv("PUBLIC_APP_URL")), "/"); strings.HasPrefix(strings.ToLower(appURL), "https://") {
+		return appURL + "/opengraph-image"
+	}
+	return DefaultPublicOGImage
+}
 
 type BlockItem struct {
 	ID      string         `json:"id"`
@@ -381,9 +400,12 @@ func RenderBlockDocumentHTML(doc BlockDocumentV2, opts RenderOptions) string {
 		brandName = "PromptToSite"
 	}
 	tagline := toString(navProps["tagline"])
+	heroHeadline := toString(heroProps["headline"])
 	title := brandName
 	if tagline != "" {
 		title = brandName + " - " + tagline
+	} else if heroHeadline != "" {
+		title = brandName + " — " + heroHeadline
 	}
 	description := toString(heroProps["subheadline"])
 	if description == "" {
@@ -415,16 +437,13 @@ func RenderBlockDocumentHTML(doc BlockDocumentV2, opts RenderOptions) string {
 	marketing := NormalizeMarketingConfig(doc.Marketing)
 	ogTitle := title
 	ogDescription := description
-	ogImage := toString(heroProps["heroImage"])
+	ogImage := resolvePublicOGImage(marketing, toString(heroProps["heroImage"]))
 	if marketing != nil {
 		if marketing.OGTitle != "" {
 			ogTitle = marketing.OGTitle
 		}
 		if marketing.OGDescription != "" {
 			ogDescription = marketing.OGDescription
-		}
-		if marketing.OGImage != "" {
-			ogImage = marketing.OGImage
 		}
 	}
 	ogURL := strings.TrimSpace(opts.CanonicalURL)

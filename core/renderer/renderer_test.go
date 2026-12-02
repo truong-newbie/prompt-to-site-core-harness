@@ -152,3 +152,36 @@ func TestRenderer_AllSixPremiumVariantsAndXSS(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderer_OpenGraphFallbackAndLocale(t *testing.T) {
+	doc := BlockDocumentV2{
+		SchemaVersion: 2,
+		Theme:         BlockTheme{BrandName: "Spa Mây", PrimaryColorHex: "#1d4ed8", AccentColorHex: "#0284c7"},
+		Blocks: []BlockItem{
+			{
+				ID:      "blk_hero",
+				Type:    "hero",
+				Variant: "split-image",
+				Visible: true,
+				Props: map[string]any{
+					"headline":    "Chăm sóc da chuyên sâu",
+					"subheadline": "Giảm 40% tuần khai trương",
+					"heroImage":   "data:image/png;base64,AAAA",
+				},
+			},
+		},
+	}
+	html := RenderBlockDocumentHTML(doc, RenderOptions{CanonicalURL: "https://prompttosite.online/s/spamay"})
+	for _, want := range []string{
+		`<meta property="og:locale" content="vi_VN">`,
+		`<meta property="og:site_name" content="Spa Mây">`,
+		`<meta property="og:title" content="Spa Mây — Chăm sóc da chuyên sâu">`,
+		`<meta property="og:description" content="Giảm 40% tuần khai trương">`,
+		`<meta property="og:image" content="https://prompttosite.online/opengraph-image">`,
+		`<meta property="og:image:width" content="1200">`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Fatalf("expected %s in rendered HTML", want)
+		}
+	}
+}
